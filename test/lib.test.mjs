@@ -3,10 +3,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { formatDay, formatTime, formatUpdated, ordinal, winnipegNow } from '../src/lib/format.js';
-import { isStale, recentForm, resultFor, splitGames } from '../src/lib/games.js';
-import { chooseInitialTeam, shortTeamName, teamNames } from '../src/lib/teams.js';
+import { isStale, recentForm, resultFor, scoresPublished, splitGames } from '../src/lib/games.js';
+import { chooseLeague, groupLeagues } from '../src/lib/leagues.js';
+import { buildPath, parsePath, slugify } from '../src/lib/route.js';
+import { chooseTeam, shortTeamName, teamNames } from '../src/lib/teams.js';
 
-const { games, standings } = JSON.parse(readFileSync(new URL('../public/data.json', import.meta.url)));
+const { games, standings } = JSON.parse(readFileSync(new URL('./u15-a2-nbc-data.json', import.meta.url)));
 const byId = (id) => games.find((g) => g.id === id);
 
 test('ordinal handles teens and the usual suffixes', () => {
@@ -81,14 +83,74 @@ test('teamNames is alphabetical', () => {
   assert.deepEqual(names, [...names].sort((a, b) => a.localeCompare(b)));
 });
 
-test('chooseInitialTeam prefers link, then saved team, then Winterhawks White', () => {
+test('chooseTeam prefers the address, then the saved team, then the first team', () => {
   const teams = teamNames(standings);
-  assert.equal(chooseInitialTeam(teams, { hash: 'kings', stored: 'Bruins' }), 'Kings');
-  assert.equal(chooseInitialTeam(teams, { stored: 'Bruins' }), 'Bruins');
-  assert.equal(chooseInitialTeam(teams, {}), 'Winterhawks White');
-  assert.equal(chooseInitialTeam(teams, { hash: 'Nope', stored: 'Also nope' }), 'Winterhawks White');
-  const noWhite = teams.filter((t) => t !== 'Winterhawks White');
-  assert.equal(chooseInitialTeam(noWhite, {}), 'Bruins', 'falls back to the first team');
+  assert.equal(chooseTeam(teams, { fromPath: 'kings', stored: 'Bruins' }), 'Kings');
+  assert.equal(chooseTeam(teams, { fromPath: 'winterhawks-white' }), 'Winterhawks White');
+  assert.equal(chooseTeam(teams, { fromPath: 'canucks-dl' }), 'Canucks-DL');
+  assert.equal(chooseTeam(teams, { stored: 'Bruins' }), 'Bruins');
+  assert.equal(chooseTeam(teams, { fromPath: 'nope', stored: 'raiders' }), 'Raiders');
+  assert.equal(chooseTeam(teams, {}), 'Bruins');
+  assert.equal(chooseTeam(teams, { fromPath: 'nope', stored: 'Also nope' }), 'Bruins');
+});
+
+const leagues = JSON.parse(readFileSync(new URL('../sites/wpghockey/public/leagues.json', import.meta.url))).leagues;
+
+test('addresses carry the division and team', () => {
+  assert.equal(slugify('Winterhawks White'), 'winterhawks-white');
+  assert.equal(slugify('Ft Garry'), 'ft-garry');
+  assert.equal(slugify('Canucks-DL'), 'canucks-dl');
+  assert.equal(buildPath('u15-a2-nbc', 'Winterhawks White'), '/u15-a2-nbc/winterhawks-white');
+  assert.equal(buildPath('u15-a2-nbc'), '/u15-a2-nbc');
+  assert.deepEqual(parsePath('/u15-a2-nbc/winterhawks-white'), { league: 'u15-a2-nbc', team: 'winterhawks-white' });
+  assert.deepEqual(parsePath('/U15-A2-NBC/Winterhawks%20White/'), { league: 'u15-a2-nbc', team: 'winterhawks-white' }, 'forgiving');
+  assert.deepEqual(parsePath('/u11-a1'), { league: 'u11-a1', team: '' });
+  assert.deepEqual(parsePath('/'), { league: '', team: '' });
+  assert.deepEqual(parsePath('/%E0%A4%A'), { league: 'e0-a4-a', team: '' }, 'bad escapes don\'t throw');
+  // Every team in every seeded division gets a distinct address.
+  for (const { id } of leagues) {
+    const names = JSON.parse(readFileSync(new URL(`../sites/wpghockey/public/data/${id}.json`, import.meta.url))).standings.map((t) => t.team);
+    assert.equal(new Set(names.map(slugify)).size, names.length, `team addresses collide in ${id}`);
+  }
+});
+
+test('one-division sites leave the division out of addresses', () => {
+  const opts = { singleLeague: 'u15-a2-nbc' };
+  assert.equal(buildPath('u15-a2-nbc', 'Winterhawks White', opts), '/winterhawks-white');
+  assert.equal(buildPath('u15-a2-nbc', '', opts), '/');
+  assert.deepEqual(parsePath('/winterhawks-white', opts), { league: 'u15-a2-nbc', team: 'winterhawks-white' });
+  assert.deepEqual(parsePath('/', opts), { league: 'u15-a2-nbc', team: '' });
+});
+
+test('chooseTeam and chooseLeague fall back to the site default before the first entry', () => {
+  const teams = teamNames(standings);
+  assert.equal(chooseTeam(teams, { fallback: 'Winterhawks White' }), 'Winterhawks White');
+  assert.equal(chooseTeam(teams, { stored: 'Kings', fallback: 'Winterhawks White' }), 'Kings');
+  assert.equal(chooseLeague(leagues, { fallback: 'u15-a2-nbc' }), 'u15-a2-nbc');
+  assert.equal(chooseLeague(leagues, { stored: 'u11-a1', fallback: 'u15-a2-nbc' }), 'u11-a1');
+});
+
+test('chooseLeague prefers the address, then saved, then the first division', () => {
+  assert.equal(chooseLeague(leagues, { fromPath: 'u11-a3', stored: 'u18-a1' }), 'u11-a3');
+  assert.equal(chooseLeague(leagues, { stored: 'u18-a1' }), 'u18-a1');
+  assert.equal(chooseLeague(leagues, {}), 'u9-a1');
+  assert.equal(chooseLeague(leagues, { fromPath: 'gone', stored: 'also-gone' }), 'u9-a1');
+});
+
+test('groupLeagues groups by age, youngest first', () => {
+  const groups = groupLeagues(leagues);
+  assert.deepEqual(groups.map((g) => g.label), ['U9', 'U11', 'U13', 'U15', 'U18']);
+  assert.equal(groups.reduce((n, g) => n + g.leagues.length, 0), leagues.length);
+  const u15 = groups.find((g) => g.label === 'U15').leagues.map((l) => l.name);
+  assert.deepEqual(u15, ['U15 A1', 'U15 A1 - NBC', 'U15 A2', 'U15 A2 - NBC', 'U15 Female A1', 'U15 Female A2']);
+});
+
+test('scoresPublished is false only when games were played but none has a score', () => {
+  assert.equal(scoresPublished({ games, standings }), true);
+  const unscored = games.map((g) => ({ ...g, played: false }));
+  assert.equal(scoresPublished({ games: unscored, standings }), false);
+  const preseason = standings.map((s) => ({ ...s, gp: 0 }));
+  assert.equal(scoresPublished({ games: unscored, standings: preseason }), true, 'nothing played yet');
 });
 
 test('shortTeamName applies the narrow-screen rules', () => {

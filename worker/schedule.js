@@ -2,12 +2,13 @@
 //
 // The page renders every division's schedule (3,000+ rows, ~1 MB) into one table; the "Select Division"
 // dropdown and CSV button only filter and export it in the browser. Parsing every row costs ~20 ms of CPU,
-// so rows are first narrowed to our division with a plain string search (~1 ms).
+// too much for one run on the Workers free plan (10 ms). So the refresh is split in two:
+// groupScheduleRows() cuts the page into raw rows per division with plain string searches (~1.5 ms), and
+// each division's own refresh later runs parseSchedule() on just its rows (~1 ms).
 //
 // Like parse.js, anything unexpected throws, and the caller keeps the previous good data.
 import { text, norm } from './parse.js';
 
-export const DIVISION = 'U15 A2 - NBC';
 const REQUIRED = ['division', 'date', 'time', 'arena', 'home', 'visitor'];
 
 const cells = (rowHtml) => [...rowHtml.matchAll(/<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/gi)].map((c) => text(c[1]));
@@ -31,13 +32,46 @@ export function scheduleDateTime(date, time) {
   return `${y}-${p2(mo)}-${p2(day)}T${p2(h)}:${p2(mm)}`;
 }
 
+const isHeader = (chunk) => /<th\b/i.test(chunk) && REQUIRED.every((k) => cells(chunk).map(norm).includes(k));
+
+// The text of the n-th <td> in a row's HTML, found without regexes over the whole row.
+function nthCell(chunk, n) {
+  let at = -1;
+  for (let i = 0; i <= n; i++) {
+    at = chunk.indexOf('<td', at + 1);
+    if (at < 0) return '';
+  }
+  const start = chunk.indexOf('>', at) + 1;
+  return text(chunk.slice(start, chunk.indexOf('</td>', start)));
+}
+
 /**
- * Returns our division's games, one entry per game, soonest first:
+ * Cuts the schedule page into one small HTML snippet per division: { "U15 A2 - NBC": "<tr><th>…", … }.
+ * Each snippet is the header row plus that division's rows, ready for parseSchedule().
+ */
+export function groupScheduleRows(html) {
+  const chunks = html.split(/<tr\b/i);
+  const header = chunks.find(isHeader);
+  if (!header) throw new Error('Schedule table not found on page');
+  const divCol = cells(header).map(norm).indexOf('division');
+  const groups = {};
+  for (const chunk of chunks) {
+    if (chunk === header || !chunk.includes('<td')) continue;
+    const end = chunk.indexOf('</tr>');
+    const division = nthCell(chunk, divCol);
+    if (division) (groups[division] ||= ['<tr' + header.slice(0, header.indexOf('</tr>') + 5)]).push('<tr' + (end >= 0 ? chunk.slice(0, end + 5) : chunk));
+  }
+  if (Object.keys(groups).length < 2) throw new Error('Schedule has fewer than 2 divisions; refusing to use');
+  return Object.fromEntries(Object.entries(groups).map(([d, rows]) => [d, rows.join('')]));
+}
+
+/**
+ * Returns one division's games, one entry per game, soonest first:
  * [{ home, visitor, arena, datetime, comment }]
  */
-export function parseSchedule(html, division = DIVISION) {
+export function parseSchedule(html, division) {
   const chunks = html.split(/<tr\b/i);
-  const headerChunk = chunks.find((c) => /<th\b/i.test(c) && REQUIRED.every((k) => cells(c).map(norm).includes(k)));
+  const headerChunk = chunks.find(isHeader);
   if (!headerChunk) throw new Error('Schedule table not found on page');
   const h = cells(headerChunk).map(norm);
   const col = Object.fromEntries([...REQUIRED, 'comment'].map((k) => [k, h.indexOf(k)]));
@@ -51,6 +85,8 @@ export function parseSchedule(html, division = DIVISION) {
     const visitor = row[col.visitor];
     // Rows without both teams are team availability blocks ("Unavail Start" / "Unavail End"), not games.
     if (!home || !visitor || /^unavail/i.test(row[col.arena])) continue;
+    // A few placeholder rows have no time and the date "1899/12/30" (a blank date in the site's database).
+    if (!row[col.time]) continue;
     const datetime = scheduleDateTime(row[col.date], row[col.time]);
     // Each game is listed once under each team; keep one.
     games.set(`${datetime}|${home}|${visitor}`, {

@@ -1,4 +1,4 @@
-# Tests every push and pull request; deploys to Cloudflare when main passes.
+# Tests pull requests and pushes to main; when main passes, deploys both sites (npm run deploy).
 # Needs two repository secrets: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (see README).
 name: Test and deploy
 

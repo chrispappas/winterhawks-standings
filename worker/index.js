@@ -1,14 +1,11 @@
-import { parsePage } from './parse.js';
-import { parseSchedule, mergeSchedule, scheduleFromGames } from './schedule.js';
+import { CYCLE_HOURS, DIRECTORY, divisionMessages, runJob } from './refresh.js';
 
-const SOURCE = 'https://www.hockeywinnipeg.ca/a2-u15-nbc';
-const SCHEDULE_SOURCE = 'https://www.hockeywinnipeg.ca/a-male-team-schedules';
-const KV_KEY = 'data';
+const DEFAULT_LEAGUE = 'u15-a2-nbc'; // what the old /data.json address serves
 
 async function fetchPage(url) {
   const res = await fetch(url, {
     headers: {
-      'User-Agent': 'u15-a2-nbc-static-site (parent-run mirror; refreshes every 3 hours)',
+      'User-Agent': `winterhawks-standings (parent-run mirror; reads each page once every ${CYCLE_HOURS} hours)`,
       Accept: 'text/html',
     },
   });
@@ -16,80 +13,95 @@ async function fetchPage(url) {
   return res.text();
 }
 
-async function refresh(env) {
-  const [resultsPage, schedulePage] = await Promise.allSettled([fetchPage(SOURCE), fetchPage(SCHEDULE_SOURCE)]);
-  if (resultsPage.status === 'rejected') throw resultsPage.reason;
+// Before the first refresh has stored something, fall back to the seed files bundled in dist/.
+const SEED = { index: '/leagues.json' };
+const seedPath = (key) => SEED[key] || (key.startsWith('div:') ? `/data/${key.slice(4)}.json` : null);
 
-  const data = parsePage(resultsPage.value); // throws if the page looks wrong
-
-  // The schedule only adds upcoming games. If it fails, reuse the upcoming games from the last good refresh
-  // so standings and scores still update.
-  let schedule;
-  try {
-    if (schedulePage.status === 'rejected') throw schedulePage.reason;
-    schedule = parseSchedule(schedulePage.value);
-  } catch (e) {
-    const previous = JSON.parse((await env.DATA.get(KV_KEY)) || '{"games":[]}');
-    schedule = scheduleFromGames(previous.games || []);
-    data.warnings.push(`Schedule not updated: ${e.message}`);
-  }
-  data.games = mergeSchedule(data.games, schedule);
-
-  const known = new Set(data.standings.map((s) => s.team));
-  for (const g of data.games) {
-    for (const name of [g.home, g.visitor]) {
-      if (!known.has(name)) data.warnings.push(`Team "${name}" is in the games but not in standings`);
-    }
-  }
-  data.warnings = [...new Set(data.warnings)];
-
-  data.updated = new Date().toISOString();
-  data.source = SOURCE;
-  data.schedule_source = SCHEDULE_SOURCE;
-  // Only reached when the results page parsed, so a bad scrape never overwrites good data.
-  await env.DATA.put(KV_KEY, JSON.stringify(data));
+function kvStore(env) {
   return {
-    teams: data.standings.length,
-    games: data.games.length,
-    unplayed: data.games.filter((g) => !g.played).length,
-    warnings: data.warnings,
+    async get(key) {
+      const stored = await env.DATA.get(key);
+      if (stored !== null || !seedPath(key)) return stored;
+      const res = await env.ASSETS.fetch(new Request(`https://assets.local${seedPath(key)}`));
+      // A missing file comes back as the app's index.html (single-page-application mode), so check it's JSON.
+      return res.ok && res.headers.get('content-type')?.includes('json') ? res.text() : null;
+    },
+    put: (key, value) => env.DATA.put(key, value),
   };
 }
 
+const json = (body) =>
+  new Response(body, {
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=300' },
+  });
+
+// LEAGUES (a wrangler.toml var, e.g. "u15-a2-nbc") limits a site to some divisions; unset means all.
+const onlyLeagues = (env) => (env.LEAGUES ? env.LEAGUES.split(',').map((s) => s.trim()).filter(Boolean) : null);
+
+/** Runs one job, never throwing. After the directory job, queues every division's job. */
+async function run(job, env, { queueDivisions = true } = {}) {
+  const store = kvStore(env);
+  let result;
+  try {
+    result = { ok: true, ...(await runJob(job, { store, fetchPage, only: onlyLeagues(env) })) };
+  } catch (e) {
+    result = { ok: false, job, error: e.message };
+  }
+  if (job === DIRECTORY && queueDivisions) {
+    // Even if the directory job failed, the last good division list is still worth refreshing.
+    const messages = divisionMessages(JSON.parse((await store.get('index')) || 'null'));
+    for (let i = 0; i < messages.length; i += 100) await env.JOBS.sendBatch(messages.slice(i, i + 100)); // 100 per batch max
+    result.queued = messages.length;
+  }
+  return result;
+}
+
+const log = (r) => (r.ok ? console.log('refresh ok', JSON.stringify(r)) : console.error(`refresh ${r.job} failed:`, r.error));
+
 export default {
-  // Cron trigger (see wrangler.toml): every 3 hours.
-  async scheduled(_event, env, ctx) {
-    ctx.waitUntil(
-      refresh(env).then(
-        (r) => console.log('refresh ok', JSON.stringify(r)),
-        (e) => console.error('refresh failed:', e.message),
-      ),
-    );
+  // Cron trigger (see wrangler.toml): every 3 hours, start a refresh cycle.
+  async scheduled(_event, env) {
+    await env.JOBS.send({ job: DIRECTORY });
+  },
+
+  // Queue consumer: one message (one job) per invocation, so each job gets its own CPU budget.
+  // Failures are logged, not retried: the next cycle tries again.
+  async queue(batch, env) {
+    for (const message of batch.messages) {
+      log(await run(message.body.job, env));
+      message.ack();
+    }
   },
 
   async fetch(request, env) {
     const url = new URL(request.url);
+    const store = kvStore(env);
 
-    if (url.pathname === '/data.json') {
-      const stored = await env.DATA.get(KV_KEY);
-      if (stored) {
-        return new Response(stored, {
-          headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=300' },
-        });
-      }
-      return env.ASSETS.fetch(request); // first deploy: fall back to the bundled seed data
+    if (url.pathname === '/leagues.json') {
+      const index = await store.get('index');
+      return index ? json(index) : new Response('Not found', { status: 404 });
     }
 
-    // Manual refresh: /refresh?key=<REFRESH_KEY secret>. Disabled unless the secret is set.
+    const data = /^\/data\/([a-z0-9-]+)\.json$/.exec(url.pathname);
+    if (data || url.pathname === '/data.json') {
+      const stored = await store.get(`div:${data ? data[1] : DEFAULT_LEAGUE}`);
+      return stored ? json(stored) : new Response('Not found', { status: 404 });
+    }
+
+    // Manual refresh: /refresh?key=<REFRESH_KEY secret>&league=<id | directory | all>. Disabled unless the
+    // secret is set. An id or "directory" runs that one job now and shows the result; "all" starts a full
+    // cycle through the queue, the same as the cron (results in `wrangler tail`).
     if (url.pathname === '/refresh') {
       if (!env.REFRESH_KEY || url.searchParams.get('key') !== env.REFRESH_KEY) {
         return new Response('Not found', { status: 404 });
       }
-      try {
-        return Response.json({ ok: true, ...(await refresh(env)) });
-      } catch (e) {
-        return Response.json({ ok: false, error: e.message }, { status: 502 });
+      const league = url.searchParams.get('league') || DIRECTORY;
+      if (league === 'all') {
+        await env.JOBS.send({ job: DIRECTORY });
+        return Response.json({ ok: true, queued: DIRECTORY });
       }
+      const result = await run(league, env, { queueDivisions: false });
+      return Response.json(result, { status: result.ok ? 200 : 502 });
     }
 
     return env.ASSETS.fetch(request);

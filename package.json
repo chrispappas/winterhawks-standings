@@ -6,11 +6,16 @@
     "node": "^20.19.0 || >=22.12.0"
   },
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
+    "dev": "vite --mode winterhawks",
+    "dev:wpghockey": "vite --mode wpghockey",
+    "build": "npm run build:winterhawks && npm run build:wpghockey",
+    "build:winterhawks": "vite build --mode winterhawks",
+    "build:wpghockey": "vite build --mode wpghockey",
     "test": "node --test \"test/*.test.mjs\"",
-    "deploy": "vite build && wrangler deploy"
+    "seed": "node scripts/seed.mjs",
+    "deploy": "npm run deploy:winterhawks && npm run deploy:wpghockey",
+    "deploy:winterhawks": "vite build --mode winterhawks && wrangler deploy",
+    "deploy:wpghockey": "vite build --mode wpghockey && wrangler deploy --config wrangler.wpghockey.toml"
   },
   "dependencies": {
     "react": "^19.0.0",

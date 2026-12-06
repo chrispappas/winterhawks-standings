@@ -1,0 +1,96 @@
+{
+ "id": "u9-female-a3",
+ "division": "U9 Female A3",
+ "group": "Female",
+ "has_results": false,
+ "standings": [
+  {
+   "team": "Rockets",
+   "gp": 6,
+   "w": 6,
+   "l": 0,
+   "t": 0,
+   "otl": 0,
+   "pts": 12,
+   "gf": 72,
+   "ga": 14,
+   "streak": "6W"
+  },
+  {
+   "team": "Chill",
+   "gp": 6,
+   "w": 4,
+   "l": 1,
+   "t": 1,
+   "otl": 0,
+   "pts": 9,
+   "gf": 41,
+   "ga": 26,
+   "streak": "1L"
+  },
+  {
+   "team": "Eagles",
+   "gp": 6,
+   "w": 3,
+   "l": 1,
+   "t": 2,
+   "otl": 0,
+   "pts": 8,
+   "gf": 49,
+   "ga": 24,
+   "streak": "1W"
+  },
+  {
+   "team": "Storm",
+   "gp": 5,
+   "w": 2,
+   "l": 2,
+   "t": 1,
+   "otl": 0,
+   "pts": 5,
+   "gf": 28,
+   "ga": 27,
+   "streak": "1W"
+  },
+  {
+   "team": "Polar Bears Red",
+   "gp": 3,
+   "w": 1,
+   "l": 2,
+   "t": 0,
+   "otl": 0,
+   "pts": 2,
+   "gf": 23,
+   "ga": 19,
+   "streak": "1W"
+  },
+  {
+   "team": "Stars",
+   "gp": 4,
+   "w": 0,
+   "l": 4,
+   "t": 0,
+   "otl": 0,
+   "pts": 0,
+   "gf": 2,
+   "ga": 34,
+   "streak": "4L"
+  },
+  {
+   "team": "Polar Bears Blue",
+   "gp": 6,
+   "w": 0,
+   "l": 6,
+   "t": 0,
+   "otl": 0,
+   "pts": 0,
+   "gf": 7,
+   "ga": 78,
+   "streak": "6L"
+  }
+ ],
+ "games": [],
+ "warnings": [],
+ "updated": "2026-12-06T20:33:01.758Z",
+ "source": "https://www.hockeywinnipeg.ca/a3-novice-female"
+}

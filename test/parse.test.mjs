@@ -63,12 +63,19 @@ console.log('ok  Missing Scores table ignored');
 
 // 4. Bad pages are rejected rather than producing empty data
 assert.throws(() => parsePage('<html><body>Maintenance</body></html>'), /Standings table not found/);
-assert.throws(() => parsePage(`<html>${standings}</html>`), /Game results table not found/);
 assert.throws(() => parsePage(page.replace('29/11/2026 8:15', 'TBD')), /Unrecognized game date/);
 assert.throws(() => parsePage(page.replace(/<td>31<\/td><td>11<\/td>/, '<td>x</td><td>11</td>')), /Expected a number/);
 console.log('ok  bad pages rejected');
 
-// 5. A team in results but missing from standings produces a warning, not a failure
+// 5. A page with standings but no results table is accepted, with has_results false
+// (worker/refresh.js refuses it if the division had results before)
+const standingsOnly = parsePage(`<html>${standings}</html>`);
+assert.equal(standingsOnly.has_results, false);
+assert.deepEqual(standingsOnly.games, []);
+assert.equal(parsed.has_results, true);
+console.log('ok  standings-only page accepted');
+
+// 6. A team in results but missing from standings produces a warning, not a failure
 // (the first "Kings" cell on the page is the one in the standings table)
 const odd = parsePage(page.replace('<td>Kings</td>', '<td>Mystery</td>'));
 assert.ok(odd.warnings.some((w) => w.includes('Kings')), 'expected a warning naming Kings');

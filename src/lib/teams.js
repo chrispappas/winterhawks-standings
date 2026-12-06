@@ -1,4 +1,5 @@
-import { DEFAULT_TEAM, SHORT_NAME_RULES } from './constants.js';
+import { SHORT_NAME_RULES } from './constants.js';
+import { slugify } from './route.js';
 
 /** The name to show on narrow screens: "Winterhawks Blue" -> "WH Blue". Unchanged if no rule matches. */
 export function shortTeamName(name, rules = SHORT_NAME_RULES) {
@@ -11,13 +12,13 @@ export function teamNames(standings) {
 }
 
 /**
- * Which team to show first. Order of preference:
- * the team in the link (#team=Kings), the team remembered on this device, the default team,
- * then the first team in the list. Matching ignores upper/lower case.
+ * Which team to show: the one in the address (a slug, "winterhawks-white"), the one remembered on this device
+ * (a name), the site's default, then the first team in the list. All are compared as slugs, so case and
+ * punctuation don't matter.
  */
-export function chooseInitialTeam(teams, { hash = '', stored = '' } = {}) {
-  for (const wanted of [hash, stored, DEFAULT_TEAM]) {
-    const match = wanted && teams.find((t) => t.toLowerCase() === wanted.toLowerCase());
+export function chooseTeam(teams, { fromPath = '', stored = '', fallback = '' } = {}) {
+  for (const wanted of [fromPath, stored, fallback]) {
+    const match = wanted && teams.find((t) => slugify(t) === slugify(wanted));
     if (match) return match;
   }
   return teams[0];

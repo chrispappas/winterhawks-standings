@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
-import { useSelectedTeam } from '../hooks/useSelectedTeam.js';
+import site from '@site';
+import { useEffect, useMemo, useState } from 'react';
+import { readStored, store } from '../hooks/storage.js';
 import { winnipegNow } from '../lib/format.js';
-import { isStale, recentForm } from '../lib/games.js';
-import { teamNames } from '../lib/teams.js';
+import { isStale, recentForm, scoresPublished } from '../lib/games.js';
+import { chooseTeam, teamNames } from '../lib/teams.js';
 import GamesView from './GamesView.jsx';
 import StaleBanner from './StaleBanner.jsx';
 import StandingsTable from './StandingsTable.jsx';
@@ -10,11 +11,27 @@ import Tabs from './Tabs.jsx';
 import TeamPicker from './TeamPicker.jsx';
 import TeamSummary from './TeamSummary.jsx';
 
-/** Everything below the header, once the data has loaded. */
-export default function Dashboard({ data }) {
+/**
+ * Everything below the header, once a division's data has loaded. `leaguePicker` (if any) sits beside the
+ * team picker. The team comes from the address, else the one remembered for this division, else the site's
+ * default, else the first. `pathFor(team)` is that team's address.
+ */
+export default function Dashboard({ league, title, data, teamFromPath, pathFor, navigate, leaguePicker }) {
   const teams = useMemo(() => teamNames(data.standings), [data.standings]);
-  const [team, selectTeam] = useSelectedTeam(teams);
+  const storageKey = `team:${league.id}`;
+  const team = chooseTeam(teams, { fromPath: teamFromPath, stored: readStored(storageKey), fallback: site.defaultTeam });
   const [tab, setTab] = useState('games');
+
+  // Keep the address showing exactly what's on screen (/u15-a2-nbc/winterhawks-white), so it can be bookmarked.
+  useEffect(() => {
+    navigate(pathFor(team), { replace: true });
+    document.title = `${team} · ${title}`;
+  }, [navigate, pathFor, team, title]);
+
+  function selectTeam(name) {
+    store(storageKey, name);
+    navigate(pathFor(name));
+  }
 
   const rankIndex = data.standings.findIndex((s) => s.team === team);
 
@@ -27,7 +44,10 @@ export default function Dashboard({ data }) {
 
   return (
     <>
-      <TeamPicker teams={teams} value={team} onChange={selectTeam} />
+      <div className={leaguePicker ? 'pickers' : 'pickers single'}>
+        {leaguePicker}
+        <TeamPicker teams={teams} value={team} onChange={selectTeam} />
+      </div>
       {isStale(data.updated) && <StaleBanner />}
       {rankIndex >= 0 && (
         <TeamSummary
@@ -39,7 +59,14 @@ export default function Dashboard({ data }) {
       )}
       <Tabs value={tab} onChange={setTab} />
       {tab === 'games' ? (
-        <GamesView key={team} games={data.games} standings={data.standings} team={team} now={winnipegNow()} />
+        <GamesView
+          key={team}
+          games={data.games}
+          standings={data.standings}
+          team={team}
+          now={winnipegNow()}
+          scoresPublished={scoresPublished(data)}
+        />
       ) : (
         <StandingsTable standings={data.standings} selectedTeam={team} onSelectTeam={handleStandingsSelect} />
       )}

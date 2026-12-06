@@ -105,10 +105,30 @@ h2 {
   margin: 3px 0 0;
 }
 
-/* ---------- Team picker ---------- */
+/* ---------- Division and team pickers ---------- */
+
+/* Side by side (division names are short, team names longer); stacked on phones so neither gets cut off. */
+.pickers {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--picker-gap);
+}
+
+/* Just the team picker (a one-division site), or stacked on phones. */
+.pickers.single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 480px) {
+  .pickers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 
 select {
   width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
   height: 48px;
   font: inherit;
   font-size: 1.05rem;
@@ -120,6 +140,10 @@ select {
   background: var(--card) var(--select-chevron) no-repeat right 12px center;
   border: 1px solid var(--line);
   border-radius: var(--radius-control);
+}
+
+select:disabled {
+  color: var(--muted);
 }
 
 /* ---------- Cards ---------- */

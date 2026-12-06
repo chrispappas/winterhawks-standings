@@ -1,0 +1,147 @@
+// The refresh jobs, written against a tiny `store` ({ get(key), put(key, value) }, strings only) and a
+// `fetchPage(url)` function, so tests and scripts/seed.mjs can run them without Cloudflare.
+//
+// Stored keys:
+//   index            {"updated", "leagues": [{ id, name, group, url }]}    served as /leagues.json
+//   div:<id>         one division's standings and games                   served as /data/<id>.json
+//   schedule:<id>    that division's raw schedule rows, for its next refresh
+//
+// Two kinds of job. "directory" re-reads the division lists and the schedule page. Each division's own job
+// reads its results page and its stored schedule rows. Each job runs as its own Worker invocation (a queue
+// message, see worker/index.js), which keeps each one inside the free plan's 10 ms CPU limit.
+import { divisionId, parseDivisionList, sortLeagues, SOURCES } from './divisions.js';
+import { parsePage } from './parse.js';
+import { groupScheduleRows, mergeSchedule, parseSchedule, scheduleFromGames } from './schedule.js';
+
+// Every CYCLE_HOURS the cron queues the directory job; when it finishes, it queues one job per division,
+// DIVISION_SPACING_SECONDS apart, so hockeywinnipeg.ca sees one page request at a time.
+export const CYCLE_HOURS = 3; // keep in step with the cron in wrangler.toml / wrangler.multi.toml
+export const DIVISION_SPACING_SECONDS = 10;
+const SCHEDULE_STALE_HOURS = 24;
+
+export const DIRECTORY = 'directory';
+
+const readJson = async (store, key) => JSON.parse((await store.get(key)) || 'null');
+
+/** Queue messages for every division's job, spaced out: [{ body: { job }, delaySeconds }]. */
+export function divisionMessages(index) {
+  return (index?.leagues || []).map((l, i) => ({ body: { job: l.id }, delaySeconds: i * DIVISION_SPACING_SECONDS }));
+}
+
+export async function runJob(job, deps) {
+  return job === DIRECTORY ? refreshDirectory(deps) : refreshDivision(job, deps);
+}
+
+/**
+ * Re-reads the division lists and the schedule pages. A list or schedule that fails keeps its last good copy.
+ * `only` (a list of division ids) limits the site to those divisions; empty or missing means all of them.
+ */
+export async function refreshDirectory({ store, fetchPage, now = new Date(), only = null }) {
+  const wanted = (id) => !only?.length || only.includes(id);
+  const previous = await readJson(store, 'index');
+  const warnings = [];
+  const leagues = [];
+  const pages = await Promise.allSettled(
+    SOURCES.flatMap((s) => [fetchPage(s.list), s.schedule ? fetchPage(s.schedule) : Promise.resolve(null)]),
+  );
+
+  let scheduled = 0;
+  for (const [i, source] of SOURCES.entries()) {
+    const [list, schedule] = [pages[2 * i], pages[2 * i + 1]];
+    try {
+      if (list.status === 'rejected') throw list.reason;
+      leagues.push(...parseDivisionList(list.value, source.group).filter((l) => wanted(l.id)));
+    } catch (e) {
+      const kept = (previous?.leagues || []).filter((l) => l.group === source.group);
+      if (!kept.length) throw e; // nothing to fall back on
+      leagues.push(...kept);
+      warnings.push(`${source.group} division list not updated: ${e.message}`);
+    }
+
+    if (!source.schedule) continue;
+    try {
+      if (schedule.status === 'rejected') throw schedule.reason;
+      for (const [division, html] of Object.entries(groupScheduleRows(schedule.value))) {
+        if (!wanted(divisionId(division))) continue;
+        await store.put(
+          `schedule:${divisionId(division)}`,
+          JSON.stringify({ updated: now.toISOString(), source: source.schedule, html }),
+        );
+        scheduled++;
+      }
+    } catch (e) {
+      warnings.push(`${source.group} schedule not updated: ${e.message}`);
+    }
+  }
+
+  const unique = [...new Map(leagues.map((l) => [l.id, l])).values()];
+  for (const id of only || []) {
+    if (!unique.some((l) => l.id === id)) warnings.push(`Division "${id}" is not in Hockey Winnipeg's lists`);
+  }
+  if (!unique.length) throw new Error('No divisions to refresh; keeping the last good list');
+  await store.put('index', JSON.stringify({ updated: now.toISOString(), leagues: sortLeagues(unique) }));
+  return { job: DIRECTORY, leagues: unique.length, schedules: scheduled, warnings };
+}
+
+/**
+ * Refreshes one division. Throws (keeping the last good data) if its page can't be read or looks wrong.
+ * Schedule problems only add a warning: standings and scores still update.
+ */
+export async function refreshDivision(id, { store, fetchPage, now = new Date() }) {
+  const index = await readJson(store, 'index');
+  const league = index?.leagues.find((l) => l.id === id);
+  if (!league) throw new Error(`Unknown league "${id}"`);
+
+  const data = parsePage(await fetchPage(league.url)); // throws if the page looks wrong
+  const previous = await readJson(store, `div:${id}`);
+  if (!data.has_results && previous?.games?.some((g) => g.played)) {
+    throw new Error('Game results table is missing but there were results before; keeping the last good data');
+  }
+  if (data.division !== league.name) {
+    data.warnings.push(`Page says "${data.division}", division list says "${league.name}"`);
+  }
+
+  const stored = await readJson(store, `schedule:${id}`);
+  let schedule = [];
+  if (stored) {
+    try {
+      schedule = parseSchedule(stored.html, data.division);
+    } catch (e) {
+      schedule = scheduleFromGames(previous?.games || []);
+      data.warnings.push(`Schedule not used: ${e.message}`);
+    }
+    if ((now - new Date(stored.updated)) / 36e5 > SCHEDULE_STALE_HOURS) {
+      data.warnings.push(`Schedule last updated ${stored.updated}`);
+    }
+  }
+  data.games = mergeSchedule(data.games, schedule);
+
+  const known = new Set(data.standings.map((s) => s.team));
+  for (const g of data.games) {
+    for (const name of [g.home, g.visitor]) {
+      if (!known.has(name)) data.warnings.push(`Team "${name}" is in the games but not in standings`);
+    }
+  }
+
+  const out = {
+    id,
+    division: league.name,
+    group: league.group,
+    has_results: data.has_results,
+    standings: data.standings,
+    games: data.games,
+    warnings: [...new Set(data.warnings)],
+    updated: now.toISOString(),
+    source: league.url,
+    ...(stored ? { schedule_source: stored.source, schedule_updated: stored.updated } : {}),
+  };
+  // Only reached when the results page parsed, so a bad scrape never overwrites good data.
+  await store.put(`div:${id}`, JSON.stringify(out));
+  return {
+    job: id,
+    teams: out.standings.length,
+    games: out.games.length,
+    unplayed: out.games.filter((g) => !g.played).length,
+    warnings: out.warnings,
+  };
+}

@@ -1,6 +1,63 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "dev", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "--", "--port", "5173", "--strictPort"], "port": 5173 }
+    {
+      "name": "dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5173",
+        "--strictPort"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "dev:wpghockey",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev:wpghockey",
+        "--",
+        "--port",
+        "5174",
+        "--strictPort"
+      ],
+      "port": 5174
+    },
+    {
+      "name": "worker",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "wrangler",
+        "dev",
+        "--local",
+        "--test-scheduled",
+        "--port",
+        "8787",
+        "--var",
+        "REFRESH_KEY:testkey"
+      ],
+      "port": 8787
+    },
+    {
+      "name": "worker:wpghockey",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "wrangler",
+        "dev",
+        "--config",
+        "wrangler.wpghockey.toml",
+        "--local",
+        "--test-scheduled",
+        "--port",
+        "8788",
+        "--var",
+        "REFRESH_KEY:testkey"
+      ],
+      "port": 8788
+    }
   ]
 }

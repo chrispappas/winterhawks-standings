@@ -12,8 +12,11 @@ function Section({ title, children }) {
   );
 }
 
-/** One team's games: upcoming, games still waiting on a score, then results. */
-export default function GamesView({ games, standings, team, now }) {
+/**
+ * One team's games: upcoming, games still waiting on a score, then results. Divisions whose scores are never
+ * posted (`scoresPublished` false) skip the last two and say so instead.
+ */
+export default function GamesView({ games, standings, team, now, scoresPublished = true }) {
   const { upcoming, awaiting, played } = splitGames(games, team, now);
   const [showAllUpcoming, setShowAllUpcoming] = useState(false);
   const hiddenCount = upcoming.length - UPCOMING_SHOWN;
@@ -41,15 +44,23 @@ export default function GamesView({ games, standings, team, now }) {
         )}
       </Section>
 
-      {awaiting.length > 0 && (
-        <Section title="Waiting on score">
-          <GameList games={awaiting} team={team} awaitingScore />
+      {!scoresPublished ? (
+        <Section title="Results">
+          <p className="note">Hockey Winnipeg doesn’t post game scores for this division, only the standings.</p>
         </Section>
-      )}
+      ) : (
+        <>
+          {awaiting.length > 0 && (
+            <Section title="Waiting on score">
+              <GameList games={awaiting} team={team} awaitingScore />
+            </Section>
+          )}
 
-      <Section title="Results">
-        {played.length ? <GameList games={played} team={team} /> : <p className="note">No results yet.</p>}
-      </Section>
+          <Section title="Results">
+            {played.length ? <GameList games={played} team={team} /> : <p className="note">No results yet.</p>}
+          </Section>
+        </>
+      )}
     </>
   );
 }

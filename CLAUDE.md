@@ -1,41 +1,68 @@
-# Winterhawks U15 A2 NBC standings site
+# Winterhawks / Winnipeg hockey standings sites
 
-Unofficial, mobile-first mirror of the standings and game results at
-https://www.hockeywinnipeg.ca/a2-u15-nbc, plus upcoming games from
-https://www.hockeywinnipeg.ca/a-male-team-schedules, for the whole division (11 teams), with a team picker that defaults to
-**Winterhawks White**. React 19 + Vite, served by a Cloudflare Worker that scrapes the source on a cron into
-Workers KV. Live at https://winterhawks.chrispappas.dev (Worker `winterhawks-u15-a2-nbc`).
+Unofficial, mobile-first mirrors of Hockey Winnipeg's standings and game results, plus upcoming games from
+https://www.hockeywinnipeg.ca/a-male-team-schedules. **One codebase, two sites** (user, Dec 2026):
+
+| Site | Address | Shows | Config | Worker |
+|---|---|---|---|---|
+| Winterhawks | https://winterhawks.chrispappas.dev | U15 A2 NBC only, Winterhawks branding, defaults to Winterhawks White | `sites/winterhawks/`, `wrangler.toml` | `winterhawks-u15-a2-nbc` |
+| wpghockey | https://wpghockey.chrispappas.dev | every A division (29: 18 male, 11 female), no club branding | `sites/wpghockey/`, `wrangler.wpghockey.toml` | `winterhawks-standings-multi` (name kept from when it was first created) |
+
+Each site has `sites/<name>/config.js` (title, logo, divisions, defaults, `ourTeam`, `crossLink`), imported in the
+app as `@site`, and `sites/<name>/public/` (logo, icons, manifest, seed data). The site is the Vite mode
+(`vite --mode winterhawks`); builds go to `dist/<name>/`. The Worker code is shared; `LEAGUES` in a wrangler file
+limits its divisions. Put differences between the sites in the site configs, not in `if (site === …)` code.
+The Winterhawks site links to wpghockey in its footer; **not the other way round** (user). React 19 + Vite,
+each site served by a Cloudflare Worker that scrapes the source into Workers KV.
 
 `README.md` has the file tree, commands, deploy and refresh-check steps.
 
 ## The user
 
 A parent of a Winterhawks White player, not a full-time developer. Give step-by-step instructions, keep tooling
-light, and favour maintainable code. The user deploys (`npm run deploy`) from their own Cloudflare account.
+light, and favour maintainable code. The user deploys from their own Cloudflare account; pushes to `main` deploy both sites
+(`npm run deploy` = `deploy:winterhawks` + `deploy:wpghockey`).
 
 ## Decisions (keep them)
 
 - **Light mode only**, permanently (`color-scheme: light`, no dark styles).
-- **Navy header** with the Winterhawks logo and a red stripe under it. Brand colours from the logo: red `#DF262A`,
+- **Navy header** with a red stripe under it, on both sites. The Winterhawks site has the Winterhawks logo
+  (header, icons, beside `ourTeam` in standings); wpghockey has none, and plain puck icons. Brand colours: red `#DF262A`,
   navy `#295882`, black `#201E1F`, white.
 - **CSS in separate files.** `src/styles/theme.css` holds every colour and size as a variable; `app.css` only
   uses those. `--radius-control` (12px) for picker and tab bar, `--radius` (14px) for cards, lists, table.
-- **Refresh every 3 hours** (`0 */3 * * *` UTC), the user's choice. It's kept modest to be polite to the source,
-  and the Worker sends an honest User-Agent. Ask before making it more frequent. The interval also appears in the
-  footer text, the User-Agent and the README: keep them in step.
+- **Refresh every 3 hours** (`0 */3 * * *` UTC), the user's choice, to be polite to the source; the Worker
+  sends an honest User-Agent. The cron must never run more often than hourly (user, Dec 2026); ask before
+  changing it. Doing all ~31 pages in one invocation would exceed the Workers free-plan 10 ms CPU limit, so the
+  work goes through a **Cloudflare Queue** (`JOBS` binding; free plan allows 10,000 operations/day, we use ~720):
+  the cron queues the "directory" job (both division lists + the schedule page); when it finishes it queues one
+  job per division, 10 s apart (`divisionMessages`). The consumer takes one message per invocation, one at a
+  time, no retries. `CYCLE_HOURS` also appears in the footer text, the User-Agent and the README: keep them in
+  step.
 - **Keep last good data.** The parser throws on anything unexpected; the Worker writes KV only after a
-  successful parse. The client shows a stale banner after 24 h (`STALE_AFTER_HOURS`) instead of the Worker
+  successful parse. KV keys: `index` (division list, served as `/leagues.json`), `div:<id>` (served as
+  `/data/<id>.json`; `/data.json` still serves `u15-a2-nbc` for old clients), `schedule:<id>` (that division's raw
+  schedule rows). Before the first refresh the Worker falls back to the site's seed files (`sites/<name>/public/`). The client shows a stale banner after 24 h (`STALE_AFTER_HOURS`) instead of the Worker
   serving errors.
 - **Trust the site's standings order** instead of re-sorting (it is consistent with points, then fewest goals
   against, not goal difference).
 - **Manitoba is permanently UTC-5, no daylight saving** (user, Dec 2026). Use the fixed `UTC_OFFSET_HOURS` in
   `src/lib/constants.js`, not `Intl`/`America/Winnipeg`: older tz data still has a UTC-6 winter. Functions
   in `src/lib/` take `now` as an argument so they stay testable.
-- Team selection: `#team=Name` in the URL, then the team saved in `localStorage`, then Winterhawks White, then the
-  first alphabetically. Case-insensitive.
+- **The address is the selection** (`src/lib/route.js`, `useRoute`): `/<division id>/<team slug>` on wpghockey
+  (`/u15-a2-nbc/winterhawks-white`), just `/<team slug>` on a one-division site like Winterhawks
+  (`/winterhawks-white`; no division picker there). Division ids and team slugs use the same rule ("U15 A2 -
+  NBC" -> `u15-a2-nbc`). Division: address, then `localStorage` `league`, then the site's `defaultLeague`,
+  then the first in the list. Team (remembered per division, `team:<id>`): address, saved, the site's
+  `defaultTeam`, then the first alphabetically. Matching is by slug, so case and punctuation don't matter.
+  Picking adds a history entry (Back works); the app then corrects the address to the canonical form without
+  one. Old `#team=` links are not supported (user). The Worker's assets use
+  `not_found_handling = "single-page-application"` so any such path serves index.html. Pickers sit side by
+  side, stacked at 480px and below.
+- Divisions where teams have GP but no game has a score (U9 A1, U18 A2 - NBC, U9 female) don't publish scores:
+  `scoresPublished()` hides "Waiting on score"/results and shows a note instead.
 - A game with no score whose start time has passed shows under "Waiting on score", not "Upcoming".
-- **Our team stands out** (the site is shared with other parents): `OUR_TEAM` gets the small logo in the
-  standings. Team names go through `TeamName.jsx`, which swaps in short names (`SHORT_NAME_RULES`,
+- Team names go through `TeamName.jsx`, which swaps in short names (`SHORT_NAME_RULES`,
   "Winterhawks" -> "WH") at 480px and below via CSS. The team picker always shows full names.
 - Only the next upcoming game shows; the rest sit behind "Show N more" (`UPCOMING_SHOWN`).
 - Upcoming games show the opponent's record (W-L-T, `formatRecord`) and streak on the right, plus GF/GA on a
@@ -48,20 +75,36 @@ light, and favour maintainable code. The user deploys (`npm run deploy`) from th
   links `REPO_URL` (both in `constants.js`).
 - Template-literal text in JSX (`{`${a} · ${b}`}`) in `GameRow`, `TeamSummary` and `Footer` is deliberate: it
   kept the React port pixel-identical to the earlier single-file version.
+- The Winterhawks site was checked element-by-element against the pre-split `main` build (Dec 6, 2026) and is
+  identical apart from the footer's wpghockey link. Keep it that way unless the user asks for changes.
 
 ## Source page facts
 
-### Results page (`worker/parse.js`)
+### Division lists (`worker/divisions.js`)
 
-The page is WordPress; both tables are in the raw HTML (no JavaScript loading). Cloudflare Workers can fetch it.
-The "captcha" text in the HTML is the theme's privacy settings, not a challenge.
+- Male list: https://www.hockeywinnipeg.ca/direct-entry-standings-2 (the same "Standing List" table is on every
+  male division page). Female list: https://www.hockeywinnipeg.ca/female-standings-list. Columns DDiv, League,
+  Schedule Published Date, Link. Page slugs are old names ("a1-atom-east-standings" = U11 A1), so always use
+  the list.
+- The female schedule page (https://www.hockeywinnipeg.ca/a-female-team-schedules) loads its table via a Ninja
+  Tables admin-ajax call with a nonce, not in the raw HTML; not used, so female divisions only have games from
+  their results pages (no upcoming games beyond what those list).
+
+### Results pages (`worker/parse.js`)
+
+The pages are WordPress; the tables are in the raw HTML (no JavaScript loading). Cloudflare Workers can fetch
+them. The "captcha" text in the HTML is the theme's privacy settings, not a challenge.
 
 - `worker/parse.js` finds tables **by header names**, not position. Standings use Team, GP, Wins, Loss, Ties,
-  OTL, Points, GF, GA, Streak (the table has many more columns).
-- Game Results has **two columns both named "Score"**; that is how it is told apart from the "Missing Scores"
-  table (`Score1`/`Score2`). The "Standing List" table (links to other divisions) is ignored too.
-- `Time` has no AM/PM ("7:30"), so dates come from `GameDateTime` (`d/m/yyyy H:mm`, 24-hour). `datetime` in
-  `/data.json` is Winnipeg wall-clock time with no zone suffix.
+  OTL, Points, GF, GA, Streak (the table has many more columns). The standings Division column gives the name.
+- Game Results comes in two shapes: Home / **two columns both named "Score"** / Visitor, or
+  GameTeam1 / Score1 / GameTeam2 / Score2 (GameTeam1 is home; checked against the schedule). The "Missing
+  Scores" table (Home / Score1 / Visitor / Score2) matches neither. The "Standing List" table is ignored.
+- `Time` has no AM/PM ("7:30"), so dates come from `GameDateTime` (`d/m/yyyy H:mm`, 24-hour). U11 A2's headings
+  are mislabelled (no GameDateTime), so the parser falls back to the first column that looks like one.
+  `datetime` is Winnipeg wall-clock time with no zone suffix.
+- Some divisions have **no results table** (U9 female, U18 A2 - NBC): `has_results: false`, no games. The
+  refresh refuses that if the division had played games before (a broken page shouldn't wipe results).
 - Blank scores mean unplayed or unscored; `played` = both scores numeric.
 - Points = 2 per win + 1 per tie (verified against every team). OTL has always been 0, so how overtime and
   shootout results are scored is unknown. The standings table shows OTL only once a team has a non-zero value.
@@ -72,10 +115,12 @@ The "captcha" text in the HTML is the theme's privacy settings, not a challenge.
 
 - A Ninja Tables page (~1 MB) that renders **every division's** schedule into one table in the raw HTML. The
   "Select Division" dropdown and CSV button only filter/export in the browser; there's nothing to call.
-- Rows are narrowed to our division by string search before parsing: parsing all ~3,400 rows costs ~20 ms of
-  CPU, too close to the Workers free-plan 10 ms limit.
-- Filter on the exact division `U15 A2 - NBC`. The body-contact `U15 A2` division has its own
-  "Winterhawks White" (a different team).
+- Parsing all ~3,400 rows costs ~20 ms of CPU, over the free-plan limit. The directory job only cuts the page
+  into raw rows per division with string searches (`groupScheduleRows`, ~1.5 ms) and stores them as
+  `schedule:<id>`; each division's job parses its own rows (~1 ms).
+- Match the exact division name: `U15 A2` and `U15 A2 - NBC` are different divisions (each has a
+  "Winterhawks White").
+- A few placeholder rows have date "1899/12/30" and no time; skipped.
 - Each game is listed twice (once per team); deduplicated on time + home + visitor.
 - Rows with an empty Visitor and Arena "Unavail Start"/"Unavail End" are team availability blocks, not games.
 - `Time` has no AM/PM unless morning: "7:30" = 7:30 PM, "9:25AM" = 9:25 AM, "12:50" = 12:50 PM. Verified
@@ -87,37 +132,47 @@ The "captcha" text in the HTML is the theme's privacy settings, not a challenge.
 - The results page is the source of truth for any game it lists (matched on date + home + visitor; the schedule
   agreed on time and arena for all 36). Schedule games it lacks are added unplayed, with ids starting `s-` and
   `game_no: null`.
-- If the schedule page fails, the Worker reuses the `s-` games from the last stored data and adds a warning;
-  standings and scores still update. If the results page fails, nothing is written.
+- If the schedule page fails, the last stored `schedule:<id>` rows stay and keep being used (a warning appears
+  once they're over 24 h old); standings and scores still update. If a results page fails, nothing is written
+  for that division.
 
 ## Tests
 
-`npm test` covers the `src/lib/` helpers, both parsers and the merge, using saved copies of the real pages
-(Dec 6, 2026): `test/live-page.html` (results page, scripts and styles stripped) and `test/schedule-page.html`
-(schedule table only, our division plus a few look-alike rows). If a site changes shape, save a fresh copy, then
-fix the parser and its test together.
+`npm test` covers the `src/lib/` helpers, the parsers, the merge and the refresh jobs (with an in-memory store),
+using saved copies of the real pages (Dec 6, 2026): `test/live-page.html` (U15 A2 NBC results page, scripts and
+styles stripped), `test/schedule-page.html` (schedule table only, our division plus a few look-alike rows) and
+`test/pages/` (tables only: the two division lists and the page variants). If a site changes shape, save a fresh
+copy, then fix the parser and its test together.
 
-`public/data.json` is the seed served until the first KV refresh, and the test reference: its numeric-id games
-must equal the parsed results page, and its `s-` games are the merged schedule. The lib tests assert on its
-contents, so regenerating it means updating them.
+`test/u15-a2-nbc-data.json` is the test reference: its numeric-id games equal the parsed `live-page.html`, its
+`s-` games are the merged schedule, and the lib tests assert on its contents. `test/sites.test.mjs` checks each
+site config against its seed data and wrangler file.
 
-To exercise the Worker locally: `npm run build`, then
-`npx wrangler dev --local --test-scheduled --var REFRESH_KEY:testkey`; hit `/refresh?key=testkey` and
-`/__scheduled?cron=0+*/3+*+*+*`.
+`sites/<name>/public/leagues.json` and `data/*.json` are each site's seed (served until the first KV refresh,
+and by `npm run dev` / `npm run dev:wpghockey`). `npm run seed` rebuilds both from the live site (~31 fetches,
+1 s apart); `npm run seed -- <dir>` caches pages in `<dir>`. The lib tests read the wpghockey seed.
+
+To exercise a Worker locally: `npm run build`, then the `worker` (Winterhawks, port 8787) or
+`worker:wpghockey` (8788) entry in `.claude/launch.json` (`npx wrangler dev [--config wrangler.wpghockey.toml]
+--local --test-scheduled --var REFRESH_KEY:testkey`);
+hit `/refresh?key=testkey&league=<id|directory>` (runs that job now) or `league=all` /
+`/__scheduled?cron=0+*/3+*+*+*` (queues a full cycle; watch the dev server log).
 
 ## Open items
 
 - React version deployed Dec 6, 2026 (replaced the single-file version; existing KV data carried over).
-- Logo PNGs were cut from a JPG the user supplied (original not in the repo). They may want to confirm with the
-  association that using it is fine.
+- The Winterhawks logo PNGs (`sites/winterhawks/public/`) were cut from a JPG the user supplied (original not in
+  the repo). They may want to confirm with the association that using it is fine. wpghockey's puck icons were
+  drawn with Pillow.
 - GitHub: https://github.com/chrispappas/winterhawks-standings (public). Pushes to `main` test and deploy via
   `.github/workflows/deploy.yml`; pull requests only test.
 
 ## Backlog (none started)
 
+- Female schedules (upcoming games) need the Ninja Tables AJAX endpoint; not attempted.
+
 - Alert when refreshes keep failing (the site otherwise goes quietly stale).
 - Season rollover guard: a new season shrinks the games list, and any valid parse replaces the data.
 - Overtime/shootout handling if non-zero OTL appears.
-- React to `hashchange` for the team picker (only read on load today).
 - Extras: "next game" highlight, show schedule `comment` (e.g. "Rink Change") as a tag, playoffs view; optional ESLint/Prettier, TypeScript,
   component tests.

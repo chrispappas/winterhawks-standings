@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { DEFAULT_SORT, SORT_COLUMNS, formatPct, nextSort, sortStandings, visibleColumns } from '../lib/standings.js';
+import site from '@site';
 import TeamName from './TeamName.jsx';
 
 /**
@@ -59,7 +60,7 @@ export default function StandingsTable({ standings, selectedTeam, onSelectTeam }
               >
                 <td>{s.rank}</td>
                 <td className="team">
-                  <TeamName name={s.team} showLogo />
+                  <TeamName name={s.team} showLogo={Boolean(site.logo) && s.team === site.ourTeam} />
                 </td>
                 <td>{s.gp}</td>
                 <td>{s.w}</td>

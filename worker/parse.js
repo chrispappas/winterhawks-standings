@@ -1,4 +1,4 @@
-// Parses the hockeywinnipeg.ca division page into clean JSON.
+// Parses a hockeywinnipeg.ca division page (standings + game results) into clean JSON.
 // Tables are found by their header names (not position), so the page can
 // reorder tabs or add columns without breaking us. If anything looks wrong
 // this throws, and the caller keeps the previous good data.
@@ -43,10 +43,24 @@ const optInt = (value) => {
 function isStandingsHeader(h) {
   return ['team', 'gp', 'points', 'gf', 'ga'].every((k) => h.includes(k));
 }
-// The "Missing Scores" table also has Home/Visitor columns, but calls its
-// score columns Score1/Score2. The real results table has two "Score" columns.
+
+// Divisions name the results table's columns in one of two ways: Home / Score / Visitor / Score, or
+// GameTeam1 / Score1 / GameTeam2 / Score2. Either way each team's score is the column right after it.
+// The "Missing Scores" table uses Home / Score1 / Visitor / Score2, which matches neither.
+const HOME = ['home', 'gameteam1'];
+const VISITOR = ['visitor', 'gameteam2'];
 function isGamesHeader(h) {
-  return ['home', 'visitor', 'gamedatetime'].every((k) => h.includes(k)) && h.filter((k) => k === 'score').length === 2;
+  if (h.includes('gameteam1') && h.includes('gameteam2')) return true;
+  return h.includes('home') && h.includes('visitor') && h.filter((k) => k === 'score').length === 2;
+}
+
+const SITE_DATETIME = /^(\d{1,2})\/(\d{1,2})\/(\d{4}) (\d{1,2}):(\d{2})$/;
+
+// Usually "GameDateTime". One division's table has mislabelled headings, so fall back to the first column
+// whose value looks like "5/12/2026 14:15".
+function dateTimeColumn(h, firstRow) {
+  const named = h.indexOf('gamedatetime');
+  return named >= 0 ? named : firstRow.findIndex((v) => SITE_DATETIME.test(v));
 }
 
 export function parseStandings(rows) {
@@ -73,7 +87,7 @@ export function parseStandings(rows) {
 }
 
 function toIso(dateTime) {
-  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4}) (\d{1,2}):(\d{2})$/.exec(dateTime || '');
+  const m = SITE_DATETIME.exec(dateTime || '');
   if (!m) throw new Error(`Unrecognized game date/time "${dateTime}"`);
   const [, d, mo, y, hh, mm] = m.map(Number);
   if (mo < 1 || mo > 12 || d < 1 || d > 31 || hh > 23 || mm > 59) throw new Error(`Invalid game date/time "${dateTime}"`);
@@ -84,8 +98,10 @@ function toIso(dateTime) {
 export function parseGames(rows) {
   const h = rows[0].map(norm);
   const c = (name) => h.indexOf(name);
-  const home = c('home');
-  const visitor = c('visitor');
+  const home = h.findIndex((k) => HOME.includes(k));
+  const visitor = h.findIndex((k) => VISITOR.includes(k));
+  const when = dateTimeColumn(h, rows[1]);
+  const arena = c('arena') >= 0 ? c('arena') : c('gamearena');
   const out = [];
   rows.slice(1).forEach((row, i) => {
     if (!row[home] || !row[visitor]) return;
@@ -102,8 +118,8 @@ export function parseGames(rows) {
       home_score: played ? Number(hs) : null,
       visitor: row[visitor],
       visitor_score: played ? Number(vs) : null,
-      arena: row[c('arena')] || '',
-      datetime: toIso(row[c('gamedatetime')]),
+      arena: row[arena] || '',
+      datetime: toIso(row[when]),
       played,
       ...(otl ? { otl } : {}),
     });
@@ -112,17 +128,20 @@ export function parseGames(rows) {
   return out;
 }
 
+/**
+ * Some divisions publish standings but no game results (the results table is missing or empty). Those give
+ * `has_results: false` and no games; the caller decides whether that's believable (see worker/refresh.js).
+ */
 export function parsePage(html) {
   const tables = extractTables(html);
   const sRows = tables.find((t) => isStandingsHeader(t[0].map(norm)));
   const gRows = tables.find((t) => isGamesHeader(t[0].map(norm)));
   if (!sRows) throw new Error('Standings table not found on page');
-  if (!gRows) throw new Error('Game results table not found on page');
 
   const standings = parseStandings(sRows);
-  const games = parseGames(gRows);
+  const games = gRows ? parseGames(gRows) : [];
   if (standings.length < 2) throw new Error(`Only ${standings.length} teams in standings; refusing to use`);
-  if (games.length < 1) throw new Error('No games found; refusing to use');
+  if (gRows && games.length < 1) throw new Error('No games found; refusing to use');
 
   const warnings = [];
   const known = new Set(standings.map((s) => s.team));
@@ -133,8 +152,11 @@ export function parsePage(html) {
   }
 
   const divCol = sRows[0].map(norm).indexOf('division');
+  const division = divCol >= 0 && sRows[1][divCol];
+  if (!division) throw new Error('Division name not found in standings');
   return {
-    division: (divCol >= 0 && sRows[1][divCol]) || 'U15 A2 - NBC',
+    division,
+    has_results: Boolean(gRows),
     standings,
     games,
     warnings: [...new Set(warnings)],
