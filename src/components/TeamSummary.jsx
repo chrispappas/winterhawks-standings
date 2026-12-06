@@ -14,7 +14,7 @@ export default function TeamSummary({ standing, rank, total, form }) {
     <section className="card summary">
       <div className="record">
         <span className="record-value">{record}</span>
-        <span className="rank">{`${ordinal(rank)} of ${total}`}</span>
+        <span className="rank">{`${ordinal(rank)} place of ${total} teams`}</span>
       </div>
 
       <div className="stats">
