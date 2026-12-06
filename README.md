@@ -1,7 +1,7 @@
-# Winterhawks U15 A2 NBC mobile site
+# Winterhawks standings mobile site
 
-A simple, phone-friendly view of the Hockey Winnipeg U15 A2 NBC standings and game results,
-with a team picker (defaults to Winterhawks White). Built with React + Vite, hosted on Cloudflare.
+A simple, phone-friendly view of Hockey Winnipeg standings and game results for every A division (U9 to U18,
+male and female), with a division picker and a team picker (defaults to U15 A2 - NBC, Winterhawks White). Built with React + Vite, hosted on Cloudflare.
 Unofficial and parent-run.
 
 ## What's on the site
@@ -17,8 +17,9 @@ Unofficial and parent-run.
   - OTL appears only once some team has an overtime loss.
   - Winterhawks White has the logo beside its name.
   - Tap a team to see its games.
-- On phones "Winterhawks" is shortened to "WH". The chosen team is kept in the link (`#team=Kings`) and on the
-  device.
+- On phones "Winterhawks" is shortened to "WH". The chosen division and team are kept in the link
+  (`#league=u15-a2-nbc&team=Kings`) and on the device (each division remembers its own team).
+- Divisions where Hockey Winnipeg posts standings but no scores say so instead of listing unscored games.
 
 ## Project layout
 
@@ -33,26 +34,32 @@ src/
   components/              Small pieces of the page, one job each:
     Dashboard.jsx            picks the team, holds the Games/Standings tab
     Header.jsx  Footer.jsx  StaleBanner.jsx
-    TeamPicker.jsx  TeamSummary.jsx  Tabs.jsx
+    LeaguePicker.jsx  TeamPicker.jsx  TeamSummary.jsx  Tabs.jsx
     GamesView.jsx  GameList.jsx  GameRow.jsx
     StandingsTable.jsx
     TeamName.jsx             team name with optional logo and phone short name
   hooks/
-    useLeagueData.js       Loads /data.json.
-    useSelectedTeam.js     Remembers the chosen team (link + this device).
+    useJson.js             Loads /leagues.json and the chosen division's /data/<id>.json.
+    useSelectedLeague.js   Remembers the chosen division (link + this device).
+    useSelectedTeam.js     Remembers the chosen team in that division.
   lib/                     Plain functions with tests (no React):
-    constants.js           Default team, our team, short names, UTC-5 offset, stale-data limit, source URL.
+    constants.js           Default division and team, our team, short names, UTC-5 offset, stale-data limit.
+    leagues.js             Link (#league=…&team=…), which division to show first, grouping by age.
     format.js              Dates and times.
     games.js               Splits games into upcoming / waiting / results; win/loss from a team's view.
     standings.js           Column sorting, P%, record text ("5-0-0").
     teams.js               Team list, short names, which team to show first.
-public/                    Copied as-is: data.json (seed data), logo, icons, manifest.
+public/                    Copied as-is: leagues.json + data/*.json (seed data), logo, icons, manifest.
+scripts/seed.mjs           Rebuilds the seed data from the live site (npm run seed).
 worker/
-  index.js                 Cloudflare Worker: refreshes data every 3 hours, serves /data.json.
-  parse.js                 Reads the Hockey Winnipeg standings/results page into JSON.
+  index.js                 Cloudflare Worker: starts a refresh every 3 hours, runs queued jobs, serves the data.
+  refresh.js               The refresh jobs (one for the division lists + schedule, one per division).
+  divisions.js             Reads Hockey Winnipeg's lists of divisions.
+  parse.js                 Reads a division's standings/results page into JSON.
   schedule.js              Reads the schedule page and adds upcoming games.
-test/                      Tests for the helpers, both parsers and the merge.
-wrangler.toml              Cloudflare config (cron schedule, KV storage, static files from dist/).
+test/                      Tests for the helpers, parsers, merge and refresh jobs.
+wrangler.toml              Cloudflare config for the live site (cron, queue, KV storage, static files from dist/).
+wrangler.multi.toml        Same, for the separate multi-division deployment.
 ```
 
 Common edits:
@@ -64,15 +71,19 @@ Common edits:
 
 ## How the data stays fresh
 
-- The Worker runs on a cron every 3 hours (00:00, 03:00, 06:00 … 21:00 UTC) and fetches two pages:
-  - https://www.hockeywinnipeg.ca/a2-u15-nbc for standings and scores (`worker/parse.js`)
-  - https://www.hockeywinnipeg.ca/a-male-team-schedules for upcoming games (`worker/schedule.js`)
+- Every 3 hours (00:00, 03:00 … 21:00 UTC) the Worker's cron starts a refresh. The work is split into small jobs
+  that go through a Cloudflare Queue, one at a time, so each stays inside the free plan's CPU limit:
+  - first, the two division lists and https://www.hockeywinnipeg.ca/a-male-team-schedules (upcoming games)
+  - then one job per division, 10 seconds apart, each reading that division's standings/results page
+    (`worker/parse.js`). A full refresh takes about 5 minutes.
 
-  It stores the combined result in Workers KV. `/data.json` is served from KV.
-- If the standings/results page changes shape or can't be fetched, the parser throws and the **previous good data
-  is kept**. If only the schedule page fails, scores still update and the previous upcoming games are kept.
+  Results go into Workers KV and are served as `/leagues.json` and `/data/<division>.json`.
+- If a division's page changes shape or can't be fetched, the parser throws and that division's **previous good
+  data is kept**. If only the schedule page fails, scores still update and the previous upcoming games are kept.
   The site shows a warning banner if the data is more than 24 hours old.
-- `public/data.json` is seed data (from Dec 6, 2026), used until the first scheduled refresh succeeds.
+- Female divisions have no upcoming games beyond what their results pages list: the female schedule page loads
+  its table with JavaScript.
+- `public/leagues.json` and `public/data/` are seed data (Dec 6, 2026), used until the refreshes run.
 
 ## Run it on your computer
 
@@ -84,6 +95,34 @@ npm run dev      # local site with live reload (uses public/data.json)
 npm test         # helper and parser tests
 npm run build    # builds the site into dist/
 ```
+
+## Deploy the multi-division version separately
+
+`wrangler.multi.toml` deploys this version as its own Worker (`winterhawks-standings-multi`) with its own
+storage and queue, on a workers.dev address, so the live site is untouched. Once:
+
+```bash
+npx wrangler kv namespace create DATA_MULTI
+```
+
+```bash
+npx wrangler queues create winterhawks-standings-multi-jobs
+```
+
+Copy the `id` the first command prints into `wrangler.multi.toml` (replacing `REPLACE_WITH_NEW_KV_ID`), then:
+
+```bash
+npm run deploy:multi
+```
+
+Wrangler prints the address. Seed data shows until the first refresh at the next 3-hour mark. To start one
+now, set `REFRESH_KEY` with `npx wrangler secret put REFRESH_KEY --config wrangler.multi.toml` and open
+`…/refresh?key=<key>&league=all` (runs in the background for about 5 minutes; watch with
+`npx wrangler tail --config wrangler.multi.toml`), or `&league=u15-a2-nbc` to refresh one division and see the
+result.
+
+When this replaces the live site, the live Worker needs its own queue first:
+`npx wrangler queues create winterhawks-u15-a2-nbc-jobs`.
 
 ## Deploy
 
@@ -128,8 +167,9 @@ Copy the `id` that last command prints into `wrangler.toml` (`[[kv_namespaces]]`
 npx wrangler secret put REFRESH_KEY      # pick any long random string
 ```
 
-Then open `https://winterhawks.chrispappas.dev/refresh?key=<that string>`. You should see
-`{"ok":true,"teams":11,"games":55,"unplayed":21,...}` (counts grow as games are added). If you see `ok:false`, the error says
+Then open `https://winterhawks.chrispappas.dev/refresh?key=<that string>&league=u15-a2-nbc`. You should see
+`{"ok":true,"job":"u15-a2-nbc","teams":11,"games":55,"unplayed":21,...}` (counts change through the season).
+`league=directory` checks the division lists and schedule page instead. If you see `ok:false`, the error says
 what the parser didn't like (for example, a table it couldn't find or a bot-block response).
 To watch scheduled runs: `npx wrangler tail`. Without `REFRESH_KEY` set, `/refresh` does not exist.
 

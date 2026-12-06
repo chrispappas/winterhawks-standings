@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useSelectedTeam } from '../hooks/useSelectedTeam.js';
 import { winnipegNow } from '../lib/format.js';
-import { isStale, recentForm } from '../lib/games.js';
+import { isStale, recentForm, scoresPublished } from '../lib/games.js';
 import { teamNames } from '../lib/teams.js';
 import GamesView from './GamesView.jsx';
 import StaleBanner from './StaleBanner.jsx';
@@ -10,10 +10,10 @@ import Tabs from './Tabs.jsx';
 import TeamPicker from './TeamPicker.jsx';
 import TeamSummary from './TeamSummary.jsx';
 
-/** Everything below the header, once the data has loaded. */
-export default function Dashboard({ data }) {
+/** Everything below the header, once a division's data has loaded. `leaguePicker` sits beside the team picker. */
+export default function Dashboard({ league, data, leaguePicker }) {
   const teams = useMemo(() => teamNames(data.standings), [data.standings]);
-  const [team, selectTeam] = useSelectedTeam(teams);
+  const [team, selectTeam] = useSelectedTeam(teams, league);
   const [tab, setTab] = useState('games');
 
   const rankIndex = data.standings.findIndex((s) => s.team === team);
@@ -27,7 +27,10 @@ export default function Dashboard({ data }) {
 
   return (
     <>
-      <TeamPicker teams={teams} value={team} onChange={selectTeam} />
+      <div className="pickers">
+        {leaguePicker}
+        <TeamPicker teams={teams} value={team} onChange={selectTeam} />
+      </div>
       {isStale(data.updated) && <StaleBanner />}
       {rankIndex >= 0 && (
         <TeamSummary
@@ -39,9 +42,21 @@ export default function Dashboard({ data }) {
       )}
       <Tabs value={tab} onChange={setTab} />
       {tab === 'games' ? (
-        <GamesView key={team} games={data.games} standings={data.standings} team={team} now={winnipegNow()} />
+        <GamesView
+          key={team}
+          games={data.games}
+          standings={data.standings}
+          team={team}
+          now={winnipegNow()}
+          scoresPublished={scoresPublished(data)}
+        />
       ) : (
-        <StandingsTable standings={data.standings} selectedTeam={team} onSelectTeam={handleStandingsSelect} />
+        <StandingsTable
+          league={league}
+          standings={data.standings}
+          selectedTeam={team}
+          onSelectTeam={handleStandingsSelect}
+        />
       )}
     </>
   );

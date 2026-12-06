@@ -10,7 +10,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test \"test/*.test.mjs\"",
-    "deploy": "vite build && wrangler deploy"
+    "deploy": "vite build && wrangler deploy",
+    "deploy:multi": "vite build && wrangler deploy --config wrangler.multi.toml",
+    "seed": "node scripts/seed.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",

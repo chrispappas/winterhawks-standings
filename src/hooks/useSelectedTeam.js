@@ -1,44 +1,35 @@
 import { useCallback, useState } from 'react';
+import { DEFAULT_LEAGUE, DEFAULT_TEAM } from '../lib/constants.js';
+import { parseHash } from '../lib/leagues.js';
 import { chooseInitialTeam } from '../lib/teams.js';
+import { readStored, store, updateLink } from './storage.js';
 
-const STORAGE_KEY = 'team';
+// Each division remembers its own team. Before there were divisions, the team was saved as plain "team".
+const storageKey = (league) => `team:${league}`;
 
-function readHash() {
-  const match = window.location.hash.match(/team=([^&]+)/);
-  if (!match) return '';
-  try {
-    return decodeURIComponent(match[1]);
-  } catch {
-    return '';
-  }
+function initialTeam(teams, league) {
+  const hash = parseHash(window.location.hash);
+  const linkIsForThisLeague = hash.league ? hash.league === league : league === DEFAULT_LEAGUE;
+  const isDefault = league === DEFAULT_LEAGUE;
+  return chooseInitialTeam(teams, {
+    hash: linkIsForThisLeague ? hash.team : '',
+    stored: readStored(storageKey(league)) || (isDefault ? readStored('team') : ''),
+    defaultTeam: isDefault ? DEFAULT_TEAM : '',
+  });
 }
 
-// Browser storage can throw (private windows, blocked site data), so never let it break the page.
-function readStored() {
-  try {
-    return localStorage.getItem(STORAGE_KEY) || '';
-  } catch {
-    return '';
-  }
-}
+/** The selected team in `league`, remembered in the link and on this device. Returns [team, selectTeam]. */
+export function useSelectedTeam(teams, league) {
+  const [team, setTeam] = useState(() => initialTeam(teams, league));
 
-function remember(team) {
-  try {
-    localStorage.setItem(STORAGE_KEY, team);
-  } catch {
-    /* ignore */
-  }
-  window.history.replaceState(null, '', '#team=' + encodeURIComponent(team));
-}
-
-/** The selected team, remembered in the link and on this device. Returns [team, selectTeam]. */
-export function useSelectedTeam(teams) {
-  const [team, setTeam] = useState(() => chooseInitialTeam(teams, { hash: readHash(), stored: readStored() }));
-
-  const selectTeam = useCallback((name) => {
-    setTeam(name);
-    remember(name);
-  }, []);
+  const selectTeam = useCallback(
+    (name) => {
+      setTeam(name);
+      store(storageKey(league), name);
+      updateLink({ league, team: name });
+    },
+    [league],
+  );
 
   return [team, selectTeam];
 }

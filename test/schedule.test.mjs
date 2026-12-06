@@ -2,11 +2,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseSchedule, mergeSchedule, scheduleFromGames, scheduleDateTime } from '../worker/schedule.js';
+import { groupScheduleRows, parseSchedule as parseFor, mergeSchedule, scheduleFromGames, scheduleDateTime } from '../worker/schedule.js';
 
 const here = (p) => new URL(p, import.meta.url);
 const page = readFileSync(here('./schedule-page.html'), 'utf8');
-const seed = JSON.parse(readFileSync(here('../public/data.json')));
+const seed = JSON.parse(readFileSync(here('./u15-a2-nbc-data.json')));
+const DIVISION = 'U15 A2 - NBC';
+const parseSchedule = (html, division = DIVISION) => parseFor(html, division);
 seed.games = seed.games.filter((g) => typeof g.id === 'number'); // results-page games only; the seed also has schedule games
 
 test('times without AM/PM are PM; "AM" means morning', () => {
@@ -55,6 +57,21 @@ test('schedule-only games can be recovered from stored data and re-merged withou
   const merged = mergeSchedule(seed.games, parseSchedule(page));
   const again = mergeSchedule(seed.games, scheduleFromGames(merged));
   assert.deepEqual(again, merged);
+});
+
+test('placeholder rows with no time are skipped', () => {
+  const row = `<tr><td>${DIVISION}</td><td>Kings</td><td>1899/12/30</td><td></td><td></td><td>0</td><td>Kings</td><td>Bruins</td><td> </td><td> </td></tr>`;
+  const withPlaceholder = page.replace('</tbody>', row + '</tbody>');
+  assert.notEqual(withPlaceholder, page, 'test setup: expected a </tbody>');
+  assert.deepEqual(parseSchedule(withPlaceholder), parseSchedule(page));
+});
+
+test('groupScheduleRows splits the page by division; each part parses to the same games', () => {
+  const groups = groupScheduleRows(page);
+  assert.deepEqual(Object.keys(groups).sort(), ['U15 A1 - NBC', 'U15 A2', 'U15 A2 - NBC']);
+  assert.deepEqual(parseSchedule(groups[DIVISION]), parseSchedule(page));
+  assert.ok(!groups[DIVISION].includes('>U15 A2<'), 'other divisions\' rows left out');
+  assert.throws(() => groupScheduleRows('<html><body>Maintenance</body></html>'), /Schedule table not found/);
 });
 
 test('pages without the schedule or our division are rejected', () => {

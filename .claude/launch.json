@@ -1,6 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "dev", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "--", "--port", "5173", "--strictPort"], "port": 5173 }
+    { "name": "dev", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "--", "--port", "5173", "--strictPort"], "port": 5173 },
+    { "name": "worker", "runtimeExecutable": "npx", "runtimeArgs": ["wrangler", "dev", "--config", "wrangler.multi.toml", "--local", "--test-scheduled", "--port", "8787", "--var", "REFRESH_KEY:testkey"], "port": 8787 }
   ]
 }

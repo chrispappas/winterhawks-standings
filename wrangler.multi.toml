@@ -1,0 +1,37 @@
+# Separate deployment of the multi-division version, alongside the live site (wrangler.toml).
+# Deploy with: npm run deploy:multi
+name = "winterhawks-standings-multi"
+main = "worker/index.js"
+compatibility_date = "2026-12-01"
+
+# Served at https://winterhawks-standings-multi.<your-subdomain>.workers.dev. No custom domain, so this can
+# never replace the live site. To add one later: routes = [{ pattern = "...", custom_domain = true }]
+workers_dev = true
+
+# Static site: `npm run build` puts the React app in dist/. Only these paths run Worker code;
+# everything else is served straight from static assets.
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+run_worker_first = ["/data.json", "/data/*", "/leagues.json", "/refresh"]
+
+# Holds the latest scraped data. Created with: npx wrangler kv namespace create DATA_MULTI
+[[kv_namespaces]]
+binding = "DATA"
+id = "643baec490d1464e9b2eebd1212cf566" # its own storage, separate from the live site
+
+# Every 3 hours (UTC): 00:00, 03:00 … 21:00. Each run queues a refresh cycle; see worker/refresh.js.
+[triggers]
+crons = ["0 */3 * * *"]
+
+# Refresh jobs go through this queue so each one runs as its own invocation (inside the free plan's 10 ms CPU
+# limit), one at a time. Created with: npx wrangler queues create winterhawks-standings-multi-jobs
+[[queues.producers]]
+binding = "JOBS"
+queue = "winterhawks-standings-multi-jobs"
+
+[[queues.consumers]]
+queue = "winterhawks-standings-multi-jobs"
+max_batch_size = 1   # one job per invocation
+max_concurrency = 1  # one page request to hockeywinnipeg.ca at a time
+max_retries = 0      # a failed job waits for the next cycle

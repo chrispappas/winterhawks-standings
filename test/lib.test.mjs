@@ -3,10 +3,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { formatDay, formatTime, formatUpdated, ordinal, winnipegNow } from '../src/lib/format.js';
-import { isStale, recentForm, resultFor, splitGames } from '../src/lib/games.js';
-import { chooseInitialTeam, shortTeamName, teamNames } from '../src/lib/teams.js';
+import { isStale, recentForm, resultFor, scoresPublished, splitGames } from '../src/lib/games.js';
+import { buildHash, chooseInitialLeague, groupLeagues, parseHash } from '../src/lib/leagues.js';
+import { chooseInitialTeam, isOurTeam, shortTeamName, teamNames } from '../src/lib/teams.js';
 
-const { games, standings } = JSON.parse(readFileSync(new URL('../public/data.json', import.meta.url)));
+const { games, standings } = JSON.parse(readFileSync(new URL('./u15-a2-nbc-data.json', import.meta.url)));
 const byId = (id) => games.find((g) => g.id === id);
 
 test('ordinal handles teens and the usual suffixes', () => {
@@ -81,14 +82,60 @@ test('teamNames is alphabetical', () => {
   assert.deepEqual(names, [...names].sort((a, b) => a.localeCompare(b)));
 });
 
-test('chooseInitialTeam prefers link, then saved team, then Winterhawks White', () => {
+test('chooseInitialTeam prefers link, then saved team, then the default team, then a Winterhawks team', () => {
   const teams = teamNames(standings);
-  assert.equal(chooseInitialTeam(teams, { hash: 'kings', stored: 'Bruins' }), 'Kings');
-  assert.equal(chooseInitialTeam(teams, { stored: 'Bruins' }), 'Bruins');
-  assert.equal(chooseInitialTeam(teams, {}), 'Winterhawks White');
-  assert.equal(chooseInitialTeam(teams, { hash: 'Nope', stored: 'Also nope' }), 'Winterhawks White');
-  const noWhite = teams.filter((t) => t !== 'Winterhawks White');
-  assert.equal(chooseInitialTeam(noWhite, {}), 'Bruins', 'falls back to the first team');
+  const defaultTeam = 'Winterhawks White';
+  assert.equal(chooseInitialTeam(teams, { hash: 'kings', stored: 'Bruins', defaultTeam }), 'Kings');
+  assert.equal(chooseInitialTeam(teams, { stored: 'Bruins', defaultTeam }), 'Bruins');
+  assert.equal(chooseInitialTeam(teams, { defaultTeam }), 'Winterhawks White');
+  assert.equal(chooseInitialTeam(teams, { hash: 'Nope', stored: 'Also nope', defaultTeam }), 'Winterhawks White');
+  assert.equal(chooseInitialTeam(teams, {}), 'Winterhawks Blue', 'no default: first Winterhawks team');
+  const noHawks = teams.filter((t) => !t.startsWith('Winterhawks'));
+  assert.equal(chooseInitialTeam(noHawks, {}), 'Bruins', 'falls back to the first team');
+});
+
+test('only Winterhawks White in U15 A2 NBC gets the logo', () => {
+  assert.equal(isOurTeam('u15-a2-nbc', 'Winterhawks White'), true);
+  assert.equal(isOurTeam('u15-a2', 'Winterhawks White'), false, 'body-contact U15 A2 has a different White');
+  assert.equal(isOurTeam('u15-a2-nbc', 'Winterhawks Blue'), false);
+});
+
+const leagues = JSON.parse(readFileSync(new URL('../public/leagues.json', import.meta.url))).leagues;
+
+test('links carry the division and team', () => {
+  assert.deepEqual(parseHash('#league=u15-a2&team=Winterhawks%20White'), { league: 'u15-a2', team: 'Winterhawks White' });
+  assert.deepEqual(parseHash('#team=Kings'), { league: '', team: 'Kings' });
+  assert.deepEqual(parseHash(''), { league: '', team: '' });
+  assert.equal(buildHash({ league: 'u15-a2', team: 'Winterhawks White' }), '#league=u15-a2&team=Winterhawks%20White');
+  assert.equal(buildHash({ league: 'u15-a2' }), '#league=u15-a2');
+  const round = { league: 'u11-a1', team: 'Canucks-AW & Co' };
+  assert.deepEqual(parseHash(buildHash(round)), round);
+});
+
+test('chooseInitialLeague prefers link, then saved, then U15 A2 NBC', () => {
+  const none = { league: '', team: '' };
+  assert.equal(chooseInitialLeague(leagues, { hash: { league: 'u11-a3', team: '' }, stored: 'u18-a1' }), 'u11-a3');
+  assert.equal(chooseInitialLeague(leagues, { hash: none, stored: 'u18-a1' }), 'u18-a1');
+  assert.equal(chooseInitialLeague(leagues, { hash: none }), 'u15-a2-nbc');
+  assert.equal(chooseInitialLeague(leagues, { hash: { league: 'gone', team: '' }, stored: 'also-gone' }), 'u15-a2-nbc');
+  // Links from before divisions existed only name a team; they were all for U15 A2 NBC.
+  assert.equal(chooseInitialLeague(leagues, { hash: { league: '', team: 'Kings' }, stored: 'u18-a1' }), 'u15-a2-nbc');
+});
+
+test('groupLeagues groups by age, youngest first', () => {
+  const groups = groupLeagues(leagues);
+  assert.deepEqual(groups.map((g) => g.label), ['U9', 'U11', 'U13', 'U15', 'U18']);
+  assert.equal(groups.reduce((n, g) => n + g.leagues.length, 0), leagues.length);
+  const u15 = groups.find((g) => g.label === 'U15').leagues.map((l) => l.name);
+  assert.deepEqual(u15, ['U15 A1', 'U15 A1 - NBC', 'U15 A2', 'U15 A2 - NBC', 'U15 Female A1', 'U15 Female A2']);
+});
+
+test('scoresPublished is false only when games were played but none has a score', () => {
+  assert.equal(scoresPublished({ games, standings }), true);
+  const unscored = games.map((g) => ({ ...g, played: false }));
+  assert.equal(scoresPublished({ games: unscored, standings }), false);
+  const preseason = standings.map((s) => ({ ...s, gp: 0 }));
+  assert.equal(scoresPublished({ games: unscored, standings: preseason }), true, 'nothing played yet');
 });
 
 test('shortTeamName applies the narrow-screen rules', () => {

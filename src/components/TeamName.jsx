@@ -1,13 +1,12 @@
-import { OUR_TEAM } from '../lib/constants.js';
 import { shortTeamName } from '../lib/teams.js';
 
 /**
  * A team name that switches to its short form ("WH Blue") on narrow screens, via CSS.
- * With `showLogo`, our team also gets the small Winterhawks logo in front.
+ * With `showLogo` (our team, see isOurTeam), it also gets the small Winterhawks logo in front.
  */
 export default function TeamName({ name, showLogo = false }) {
   const short = shortTeamName(name);
-  const logo = showLogo && name === OUR_TEAM;
+  const logo = showLogo;
 
   return (
     <span className={logo ? 'team-name ours' : 'team-name'}>

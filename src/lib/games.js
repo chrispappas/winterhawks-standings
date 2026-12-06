@@ -46,6 +46,14 @@ export function recentForm(games, team, count = FORM_GAMES) {
     .map((g) => resultFor(g, team).outcome);
 }
 
+/**
+ * False for divisions where Hockey Winnipeg posts standings but never game scores (teams have games played,
+ * yet no game has a score). Their past games would otherwise all sit under "Waiting on score".
+ */
+export function scoresPublished({ games, standings }) {
+  return games.some((g) => g.played) || !standings.some((s) => s.gp > 0);
+}
+
 /** True when the data's "updated" timestamp is older than STALE_AFTER_HOURS. */
 export function isStale(updatedIso, nowMs = Date.now(), hours = STALE_AFTER_HOURS) {
   if (!updatedIso) return false;
