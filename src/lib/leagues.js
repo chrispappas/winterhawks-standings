@@ -1,20 +1,10 @@
-/** Reads "#league=u15-a2-nbc&team=Kings" into { league, team } (missing parts are ''). */
-export function parseHash(hash) {
-  const params = new URLSearchParams(hash.replace(/^#/, ''));
-  return { league: params.get('league') || '', team: params.get('team') || '' };
-}
+import { slugify } from './route.js';
 
-/** The opposite of parseHash. Spaces become %20 rather than +, which reads better in a shared link. */
-export function buildHash({ league, team }) {
-  const parts = [['league', league], ['team', team]].filter(([, v]) => v);
-  return '#' + parts.map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
-}
-
-/** Which division to show first: the one in the link, the one remembered on this device, then the first. */
-export function chooseInitialLeague(leagues, { hash = { league: '', team: '' }, stored = '' } = {}) {
+/** Which division to show: the one in the address, the one remembered on this device, then the first. */
+export function chooseLeague(leagues, { fromPath = '', stored = '' } = {}) {
   const ids = leagues.map((l) => l.id);
-  for (const wanted of [hash.league, stored]) {
-    const match = wanted && ids.find((id) => id === wanted.toLowerCase());
+  for (const wanted of [fromPath, stored]) {
+    const match = wanted && ids.find((id) => id === slugify(wanted));
     if (match) return match;
   }
   return ids[0];

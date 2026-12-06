@@ -16,8 +16,10 @@ Unofficial and parent-run.
   - Tap a column heading to sort by it; tap # to go back to the published order.
   - OTL appears only once some team has an overtime loss.
   - Tap a team to see its games.
-- On phones "Winterhawks" is shortened to "WH". The chosen division and team are kept in the link
-  (`#league=u15-a2-nbc&team=Kings`) and on the device (each division remembers its own team).
+- On phones "Winterhawks" is shortened to "WH".
+- Every division and team has its own address to bookmark or share, e.g. `/u15-a2-nbc/winterhawks-white`.
+  Back and Forward step through what you picked. The device also remembers the last division, and each
+  division its last team.
 - Divisions where Hockey Winnipeg posts standings but no scores say so instead of listing unscored games.
 
 ## Project layout
@@ -39,11 +41,12 @@ src/
     TeamName.jsx             team name with its phone short name
   hooks/
     useJson.js             Loads /leagues.json and the chosen division's /data/<id>.json.
-    useSelectedLeague.js   Remembers the chosen division (link + this device).
-    useSelectedTeam.js     Remembers the chosen team in that division.
+    useRoute.js            Reads and changes the address (/division/team), including Back/Forward.
+    storage.js             Remembers the last division and team on this device.
   lib/                     Plain functions with tests (no React):
     constants.js           Short names, UTC-5 offset, stale-data limit, data addresses.
-    leagues.js             Link (#league=…&team=…), which division to show first, grouping by age.
+    leagues.js             Which division to show, grouping by age for the picker.
+    route.js               Addresses: /u15-a2-nbc/winterhawks-white <-> division and team.
     format.js              Dates and times.
     games.js               Splits games into upcoming / waiting / results; win/loss from a team's view.
     standings.js           Column sorting, P%, record text ("5-0-0").

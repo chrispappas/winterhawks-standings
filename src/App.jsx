@@ -1,13 +1,16 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import Dashboard from './components/Dashboard.jsx';
 import Footer from './components/Footer.jsx';
 import Header from './components/Header.jsx';
 import LeaguePicker from './components/LeaguePicker.jsx';
 import TeamPicker from './components/TeamPicker.jsx';
 import { useJson } from './hooks/useJson.js';
-import { useSelectedLeague } from './hooks/useSelectedLeague.js';
+import { useRoute } from './hooks/useRoute.js';
+import { readStored, store } from './hooks/storage.js';
 import { LEAGUES_URL, leagueDataUrl } from './lib/constants.js';
 import { formatUpdated } from './lib/format.js';
+import { chooseLeague } from './lib/leagues.js';
+import { buildPath } from './lib/route.js';
 
 function subtitleFor({ status, data }) {
   if (status === 'loading') return 'Loading…';
@@ -20,8 +23,18 @@ function subtitleFor({ status, data }) {
 export default function App() {
   const index = useJson(LEAGUES_URL);
   const leagues = index.data?.leagues;
-  const [leagueId, selectLeague] = useSelectedLeague(leagues);
+  const [route, navigate] = useRoute();
+  const leagueId = leagues && chooseLeague(leagues, { fromPath: route.league, stored: readStored('league') });
   const league = leagues?.find((l) => l.id === leagueId);
+
+  // Picking a division goes to /<division>; Dashboard then fills in the team.
+  const selectLeague = useCallback(
+    (id) => {
+      store('league', id);
+      navigate(buildPath(id));
+    },
+    [navigate],
+  );
   const division = useJson(league ? leagueDataUrl(league.id) : null);
 
   useEffect(() => {
@@ -35,7 +48,14 @@ export default function App() {
       <Header title={league?.name} subtitle={subtitleFor(index.status === 'error' ? index : division)} />
       <div className="wrap">
         {division.status === 'ready' ? (
-          <Dashboard key={leagueId} league={leagueId} data={division.data} leaguePicker={leaguePicker} />
+          <Dashboard
+            key={leagueId}
+            league={league}
+            data={division.data}
+            route={route}
+            navigate={navigate}
+            leaguePicker={leaguePicker}
+          />
         ) : (
           leagues && (
             <div className="pickers">

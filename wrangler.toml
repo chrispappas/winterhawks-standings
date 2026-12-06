@@ -12,6 +12,8 @@ routes = [
 [assets]
 directory = "./dist"
 binding = "ASSETS"
+# Addresses like /u15-a2-nbc/winterhawks-white aren't files: serve the app (index.html) and let it read the path.
+not_found_handling = "single-page-application"
 run_worker_first = ["/data.json", "/data/*", "/leagues.json", "/refresh"]
 
 # Holds the latest scraped data. Created with: npx wrangler kv namespace create DATA

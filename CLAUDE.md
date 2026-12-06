@@ -43,9 +43,13 @@ light, and favour maintainable code. The user deploys (`npm run deploy`) from th
 - **Manitoba is permanently UTC-5, no daylight saving** (user, Dec 2026). Use the fixed `UTC_OFFSET_HOURS` in
   `src/lib/constants.js`, not `Intl`/`America/Winnipeg`: older tz data still has a UTC-6 winter. Functions
   in `src/lib/` take `now` as an argument so they stay testable.
-- Division ids come from the name: "U15 A2 - NBC" -> `u15-a2-nbc`. Links are `#league=<id>&team=<Name>`.
-  Division: link, then `localStorage` `league`, then the first in the list (U9 A1). Team (remembered per
-  division, `team:<id>`): link, saved, then the first alphabetically. Case-insensitive. No Winterhawks
+- **The address is the selection** (`src/lib/route.js`, `useRoute`): `/<division id>/<team slug>`, e.g.
+  `/u15-a2-nbc/winterhawks-white`. Division ids and team slugs use the same rule ("U15 A2 - NBC" ->
+  `u15-a2-nbc`). Division: address, then `localStorage` `league`, then the first in the list (U9 A1). Team
+  (remembered per division, `team:<id>`): address, saved, then the first alphabetically. Matching is by slug, so
+  case and punctuation don't matter. Picking a division or team adds a history entry (Back works); the app
+  then corrects the address to the full canonical form without one. The Worker's assets use
+  `not_found_handling = "single-page-application"` so any such path serves index.html. No Winterhawks
   defaults on this branch. Pickers sit side by side, stacked at 480px and below.
 - Divisions where teams have GP but no game has a score (U9 A1, U18 A2 - NBC, U9 female) don't publish scores:
   `scoresPublished()` hides "Waiting on score"/results and shows a note instead.
@@ -157,6 +161,5 @@ hit `/refresh?key=testkey&league=<id|directory>` (runs that job now) or `league=
 - Alert when refreshes keep failing (the site otherwise goes quietly stale).
 - Season rollover guard: a new season shrinks the games list, and any valid parse replaces the data.
 - Overtime/shootout handling if non-zero OTL appears.
-- React to `hashchange` for the team picker (only read on load today).
 - Extras: "next game" highlight, show schedule `comment` (e.g. "Rink Change") as a tag, playoffs view; optional ESLint/Prettier, TypeScript,
   component tests.

@@ -4,8 +4,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { formatDay, formatTime, formatUpdated, ordinal, winnipegNow } from '../src/lib/format.js';
 import { isStale, recentForm, resultFor, scoresPublished, splitGames } from '../src/lib/games.js';
-import { buildHash, chooseInitialLeague, groupLeagues, parseHash } from '../src/lib/leagues.js';
-import { chooseInitialTeam, shortTeamName, teamNames } from '../src/lib/teams.js';
+import { chooseLeague, groupLeagues } from '../src/lib/leagues.js';
+import { buildPath, parsePath, slugify } from '../src/lib/route.js';
+import { chooseTeam, shortTeamName, teamNames } from '../src/lib/teams.js';
 
 const { games, standings } = JSON.parse(readFileSync(new URL('./u15-a2-nbc-data.json', import.meta.url)));
 const byId = (id) => games.find((g) => g.id === id);
@@ -82,33 +83,42 @@ test('teamNames is alphabetical', () => {
   assert.deepEqual(names, [...names].sort((a, b) => a.localeCompare(b)));
 });
 
-test('chooseInitialTeam prefers link, then saved team, then the first team', () => {
+test('chooseTeam prefers the address, then the saved team, then the first team', () => {
   const teams = teamNames(standings);
-  assert.equal(chooseInitialTeam(teams, { hash: 'kings', stored: 'Bruins' }), 'Kings');
-  assert.equal(chooseInitialTeam(teams, { stored: 'Bruins' }), 'Bruins');
-  assert.equal(chooseInitialTeam(teams, {}), 'Bruins');
-  assert.equal(chooseInitialTeam(teams, { hash: 'Nope', stored: 'raiders' }), 'Raiders');
-  assert.equal(chooseInitialTeam(teams, { hash: 'Nope', stored: 'Also nope' }), 'Bruins');
+  assert.equal(chooseTeam(teams, { fromPath: 'kings', stored: 'Bruins' }), 'Kings');
+  assert.equal(chooseTeam(teams, { fromPath: 'winterhawks-white' }), 'Winterhawks White');
+  assert.equal(chooseTeam(teams, { fromPath: 'canucks-dl' }), 'Canucks-DL');
+  assert.equal(chooseTeam(teams, { stored: 'Bruins' }), 'Bruins');
+  assert.equal(chooseTeam(teams, { fromPath: 'nope', stored: 'raiders' }), 'Raiders');
+  assert.equal(chooseTeam(teams, {}), 'Bruins');
+  assert.equal(chooseTeam(teams, { fromPath: 'nope', stored: 'Also nope' }), 'Bruins');
 });
 
 const leagues = JSON.parse(readFileSync(new URL('../public/leagues.json', import.meta.url))).leagues;
 
-test('links carry the division and team', () => {
-  assert.deepEqual(parseHash('#league=u15-a2&team=Winterhawks%20White'), { league: 'u15-a2', team: 'Winterhawks White' });
-  assert.deepEqual(parseHash('#team=Kings'), { league: '', team: 'Kings' });
-  assert.deepEqual(parseHash(''), { league: '', team: '' });
-  assert.equal(buildHash({ league: 'u15-a2', team: 'Winterhawks White' }), '#league=u15-a2&team=Winterhawks%20White');
-  assert.equal(buildHash({ league: 'u15-a2' }), '#league=u15-a2');
-  const round = { league: 'u11-a1', team: 'Canucks-AW & Co' };
-  assert.deepEqual(parseHash(buildHash(round)), round);
+test('addresses carry the division and team', () => {
+  assert.equal(slugify('Winterhawks White'), 'winterhawks-white');
+  assert.equal(slugify('Ft Garry'), 'ft-garry');
+  assert.equal(slugify('Canucks-DL'), 'canucks-dl');
+  assert.equal(buildPath('u15-a2-nbc', 'Winterhawks White'), '/u15-a2-nbc/winterhawks-white');
+  assert.equal(buildPath('u15-a2-nbc'), '/u15-a2-nbc');
+  assert.deepEqual(parsePath('/u15-a2-nbc/winterhawks-white'), { league: 'u15-a2-nbc', team: 'winterhawks-white' });
+  assert.deepEqual(parsePath('/U15-A2-NBC/Winterhawks%20White/'), { league: 'u15-a2-nbc', team: 'winterhawks-white' }, 'forgiving');
+  assert.deepEqual(parsePath('/u11-a1'), { league: 'u11-a1', team: '' });
+  assert.deepEqual(parsePath('/'), { league: '', team: '' });
+  assert.deepEqual(parsePath('/%E0%A4%A'), { league: 'e0-a4-a', team: '' }, 'bad escapes don\'t throw');
+  // Every team in every seeded division gets a distinct address.
+  for (const { id } of leagues) {
+    const names = JSON.parse(readFileSync(new URL(`../public/data/${id}.json`, import.meta.url))).standings.map((t) => t.team);
+    assert.equal(new Set(names.map(slugify)).size, names.length, `team addresses collide in ${id}`);
+  }
 });
 
-test('chooseInitialLeague prefers link, then saved, then the first division', () => {
-  const none = { league: '', team: '' };
-  assert.equal(chooseInitialLeague(leagues, { hash: { league: 'u11-a3', team: '' }, stored: 'u18-a1' }), 'u11-a3');
-  assert.equal(chooseInitialLeague(leagues, { hash: none, stored: 'u18-a1' }), 'u18-a1');
-  assert.equal(chooseInitialLeague(leagues, { hash: none }), 'u9-a1');
-  assert.equal(chooseInitialLeague(leagues, { hash: { league: 'gone', team: '' }, stored: 'also-gone' }), 'u9-a1');
+test('chooseLeague prefers the address, then saved, then the first division', () => {
+  assert.equal(chooseLeague(leagues, { fromPath: 'u11-a3', stored: 'u18-a1' }), 'u11-a3');
+  assert.equal(chooseLeague(leagues, { stored: 'u18-a1' }), 'u18-a1');
+  assert.equal(chooseLeague(leagues, {}), 'u9-a1');
+  assert.equal(chooseLeague(leagues, { fromPath: 'gone', stored: 'also-gone' }), 'u9-a1');
 });
 
 test('groupLeagues groups by age, youngest first', () => {

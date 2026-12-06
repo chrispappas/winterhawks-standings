@@ -23,7 +23,8 @@ function kvStore(env) {
       const stored = await env.DATA.get(key);
       if (stored !== null || !seedPath(key)) return stored;
       const res = await env.ASSETS.fetch(new Request(`https://assets.local${seedPath(key)}`));
-      return res.ok ? res.text() : null;
+      // A missing file comes back as the app's index.html (single-page-application mode), so check it's JSON.
+      return res.ok && res.headers.get('content-type')?.includes('json') ? res.text() : null;
     },
     put: (key, value) => env.DATA.put(key, value),
   };
