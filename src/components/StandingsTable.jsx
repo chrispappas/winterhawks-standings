@@ -1,8 +1,6 @@
 import { useState } from 'react';
-import { DEFAULT_SORT, SORT_COLUMNS, nextSort, sortStandings } from '../lib/standings.js';
+import { DEFAULT_SORT, SORT_COLUMNS, formatPct, nextSort, sortStandings, visibleColumns } from '../lib/standings.js';
 import TeamName from './TeamName.jsx';
-
-const COLUMNS = Object.keys(SORT_COLUMNS);
 
 /**
  * Full standings, in the order Hockey Winnipeg publishes them until a column heading is tapped.
@@ -11,6 +9,7 @@ const COLUMNS = Object.keys(SORT_COLUMNS);
 export default function StandingsTable({ standings, selectedTeam, onSelectTeam }) {
   const [sort, setSort] = useState(DEFAULT_SORT);
   const rows = sortStandings(standings, sort);
+  const columns = visibleColumns(standings);
 
   return (
     <>
@@ -19,7 +18,7 @@ export default function StandingsTable({ standings, selectedTeam, onSelectTeam }
         <table>
           <thead>
             <tr>
-              {COLUMNS.map((key) => {
+              {columns.map((key) => {
                 const active = sort.key === key;
                 return (
                   <th
@@ -66,8 +65,9 @@ export default function StandingsTable({ standings, selectedTeam, onSelectTeam }
                 <td>{s.w}</td>
                 <td>{s.l}</td>
                 <td>{s.t}</td>
-                <td>{s.otl}</td>
+                {columns.includes('otl') && <td>{s.otl}</td>}
                 <td className="pts">{s.pts}</td>
+                <td>{formatPct(s.pct)}</td>
                 <td>{s.gf}</td>
                 <td>{s.ga}</td>
               </tr>

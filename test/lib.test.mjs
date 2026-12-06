@@ -123,3 +123,16 @@ test('first tap on L or GA shows the best teams first', async () => {
   assert.deepEqual(nextSort(DEFAULT_SORT, 'ga'), { key: 'ga', dir: 'asc' });
   assert.deepEqual(nextSort(DEFAULT_SORT, 'l'), { key: 'l', dir: 'asc' });
 });
+
+test('points percentage and the OTL column rule', async () => {
+  const { pointsPct, formatPct, visibleColumns, sortStandings } = await import('../src/lib/standings.js');
+  assert.equal(formatPct(pointsPct({ pts: 10, gp: 6 })), '.833');
+  assert.equal(formatPct(pointsPct({ pts: 10, gp: 5 })), '1.000');
+  assert.equal(formatPct(pointsPct({ pts: 0, gp: 7 })), '.000');
+  assert.equal(formatPct(pointsPct({ pts: 0, gp: 0 })), '–');
+  const byPct = sortStandings(standings, { key: 'pct', dir: 'desc' });
+  // WJHA (12 pts / 6 GP) and Winterhawks White (10 / 5) are both 1.000; the site places WJHA higher.
+  assert.deepEqual(byPct.slice(0, 2).map((s) => s.team), ['WJHA', 'Winterhawks White']);
+  assert.ok(!visibleColumns(standings).includes('otl'), 'OTL hidden while every team has 0');
+  assert.ok(visibleColumns(standings.map((s, i) => (i === 3 ? { ...s, otl: 1 } : s))).includes('otl'));
+});

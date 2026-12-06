@@ -41,6 +41,7 @@ light, and favour maintainable code. The user deploys (`npm run deploy`) from th
 - Standings columns sort by tapping the heading (`src/lib/standings.js`). First tap shows the best teams first
   (most W/PTS/GF, fewest L/GA); ties keep the site's order; "#" is always the published place, and tapping it
   restores the site's order. The arrow sits under the label so it never widens a column.
+- P% (points percentage) is calculated, not scraped: PTS / (2 × GP), shown hockey-style (".833").
 - Footer says "Unofficial, parent-run site" and links to the source page.
 - Template-literal text in JSX (`{`${a} · ${b}`}`) in `GameRow`, `TeamSummary` and `Footer` is deliberate: it
   kept the React port pixel-identical to the earlier single-file version.
@@ -60,7 +61,7 @@ The "captcha" text in the HTML is the theme's privacy settings, not a challenge.
   `/data.json` is Winnipeg wall-clock time with no zone suffix.
 - Blank scores mean unplayed or unscored; `played` = both scores numeric.
 - Points = 2 per win + 1 per tie (verified against every team). OTL has always been 0, so how overtime and
-  shootout results are scored is unknown. The standings table always shows the OTL column.
+  shootout results are scored is unknown. The standings table shows OTL only once a team has a non-zero value.
 - The results table also has a per-game OTL column, blank for every game so far (format unknown). The parser keeps
   any non-empty value as `otl` on that game; nothing displays it yet.
 
