@@ -1,0 +1,437 @@
+/* Layout and component styles. Colours and sizes come from theme.css. */
+
+/* ---------- Base ---------- */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.4 var(--font);
+}
+
+.wrap {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 12px var(--gutter) 48px;
+}
+
+/* Hidden visually but still read by screen readers */
+.sr-only {
+  position: absolute;
+  left: -9999px;
+}
+
+button:focus-visible,
+select:focus-visible,
+tr:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+h2 {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin: 20px 4px 8px;
+}
+
+.note {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin: 0 4px;
+}
+
+.note-below {
+  margin-top: 8px;
+}
+
+/* ---------- Header ---------- */
+
+.top {
+  background: var(--header-bg);
+  border-bottom: 3px solid var(--header-stripe);
+}
+
+.top-inner {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 10px var(--gutter);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  display: block;
+  width: 50px;
+  height: 64px;
+  flex: none;
+}
+
+.top h1 {
+  font-size: 1.2rem;
+  line-height: 1.15;
+  margin: 0;
+  color: var(--header-text);
+  letter-spacing: 0.01em;
+}
+
+.subtitle {
+  color: var(--header-subtext);
+  font-size: 0.8rem;
+  margin: 3px 0 0;
+}
+
+/* ---------- Team picker ---------- */
+
+select {
+  width: 100%;
+  height: 48px;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+  padding: 0 12px;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+}
+
+/* ---------- Cards ---------- */
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-top: 12px;
+}
+
+.card.summary {
+  border-top: 3px solid var(--card-accent);
+}
+
+.record {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.record-value {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.rank {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+  text-align: center;
+}
+
+.stat b {
+  display: block;
+  font-size: 1.15rem;
+}
+
+.stat span {
+  color: var(--muted);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- Recent form chips ---------- */
+
+.form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.form-label {
+  color: var(--muted);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-right: 4px;
+}
+
+.chip {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.streak {
+  margin-left: auto;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* W / L / T colouring, shared by the form chips and the result badges */
+.W {
+  background: var(--win-bg);
+  color: var(--win);
+}
+
+.L {
+  background: var(--loss-bg);
+  color: var(--loss);
+}
+
+.T {
+  background: var(--tie-bg);
+  color: var(--tie);
+}
+
+/* ---------- Tabs ---------- */
+
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 14px;
+  background: var(--line);
+  padding: 4px;
+  border-radius: var(--radius-control);
+}
+
+.tabs button {
+  height: 40px;
+  border: 0;
+  border-radius: 9px;
+  font: inherit;
+  font-weight: 600;
+  background: transparent;
+  color: var(--muted);
+}
+
+.tabs button[aria-pressed='true'] {
+  background: var(--tab-active-bg);
+  color: var(--tab-active-text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+/* ---------- Game list ---------- */
+
+.games {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.game {
+  display: grid;
+  grid-template-columns: 76px 1fr auto; /* result column only takes space when there is a result */
+  gap: 14px;
+  align-items: center;
+  padding: 12px 14px;
+  border-top: 1px solid var(--line);
+}
+
+.game:first-child {
+  border-top: 0;
+}
+
+.game-date {
+  text-align: center;
+  line-height: 1.15;
+  margin-right: 8px; /* extra space before the opponent (column is 76px = 68px content + 8px) */
+}
+
+.game-date b {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+.game-date span {
+  font-weight: 700;
+  font-size: 0.92rem;
+  white-space: nowrap;
+}
+
+.game-time {
+  display: block;
+  margin-top: 1px;
+  font-weight: 800;
+  font-size: 0.92rem; /* same as the date */
+  color: var(--game-time);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.opponent {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.where {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.game-result {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.score {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  min-width: 3.4ch;
+  text-align: right;
+}
+
+.badge {
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 8px;
+  display: inline-grid;
+  place-items: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.pending {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+/* ---------- Standings table ---------- */
+
+.table-wrap {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 10px 4px;
+  text-align: center;
+}
+
+th {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  font-weight: 600;
+  border-bottom: 1px solid var(--line);
+}
+
+td {
+  border-top: 1px solid var(--line);
+}
+
+tbody tr:first-child td {
+  border-top: 0;
+}
+
+th:first-child,
+td:first-child {
+  padding-left: 12px;
+  width: 28px;
+  color: var(--muted);
+}
+
+th:last-child,
+td:last-child {
+  padding-right: 12px;
+}
+
+th.team,
+td.team {
+  text-align: left;
+  padding-left: 6px;
+}
+
+td.team {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+td.pts {
+  font-weight: 700;
+}
+
+tbody tr {
+  cursor: pointer;
+}
+
+tr.selected td {
+  background: var(--row-selected-bg);
+}
+
+tr.selected td:first-child {
+  box-shadow: inset 3px 0 0 var(--row-selected-marker);
+}
+
+tr.selected td.team {
+  color: var(--accent);
+}
+
+/* ---------- Notices and footer ---------- */
+
+.banner {
+  background: var(--tie-bg);
+  color: var(--tie);
+  border-radius: var(--radius-small);
+  padding: 10px 12px;
+  margin-top: 12px;
+  font-size: 0.88rem;
+}
+
+footer {
+  margin: 28px 4px 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+footer a {
+  color: var(--accent);
+}

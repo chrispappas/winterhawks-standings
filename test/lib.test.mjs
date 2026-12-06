@@ -1,0 +1,93 @@
+// Run: npm test   (uses Node's built-in test runner)
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { formatDay, formatTime, formatUpdated, ordinal, winnipegNow } from '../src/lib/format.js';
+import { isStale, recentForm, resultFor, splitGames } from '../src/lib/games.js';
+import { chooseInitialTeam, teamNames } from '../src/lib/teams.js';
+
+const { games, standings } = JSON.parse(readFileSync(new URL('../public/data.json', import.meta.url)));
+const byId = (id) => games.find((g) => g.id === id);
+
+test('ordinal handles teens and the usual suffixes', () => {
+  const got = [1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 101, 111].map(ordinal);
+  assert.deepEqual(got, ['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd', '23rd', '101st', '111th']);
+});
+
+test('formatTime uses a 12-hour clock', () => {
+  assert.equal(formatTime('2026-12-05T19:30'), '7:30pm');
+  assert.equal(formatTime('2026-11-29T08:15'), '8:15am');
+  assert.equal(formatTime('2026-12-05T00:05'), '12:05am');
+  assert.equal(formatTime('2026-12-05T12:00'), '12:00pm');
+});
+
+test('formatUpdated shows Winnipeg time', () => {
+  assert.equal(formatUpdated('2026-12-06T16:48:30Z'), 'Dec 6 at 10:48am'); // UTC-6 in December
+  assert.equal(formatUpdated('2026-07-01T17:05:00Z'), 'Jul 1 at 12:05pm'); // UTC-5 in summer
+});
+
+test('formatDay gives weekday and short date', () => {
+  assert.deepEqual(formatDay('2026-12-05T19:30'), { weekday: 'Sat', date: 'Dec 5' });
+  assert.deepEqual(formatDay('2026-11-29T08:15'), { weekday: 'Sun', date: 'Nov 29' });
+});
+
+test('winnipegNow returns a Winnipeg wall-clock string a few hours behind UTC', () => {
+  const utc = new Date('2026-12-06T16:46:00Z');
+  const now = winnipegNow(utc);
+  assert.match(now, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/);
+  const hoursBehind = (utc.getTime() - new Date(now + ':00Z').getTime()) / 36e5;
+  assert.ok(hoursBehind === 5 || hoursBehind === 6, `unexpected offset ${hoursBehind}h`);
+});
+
+test('resultFor reads a game from either team\'s point of view', () => {
+  const win = resultFor(byId(1412), 'Winterhawks White'); // White 11, Bruins 1 at home
+  assert.deepEqual(win, { isHome: true, opponent: 'Bruins', us: 11, them: 1, outcome: 'W' });
+  const loss = resultFor(byId(1412), 'Bruins');
+  assert.deepEqual(loss, { isHome: false, opponent: 'Winterhawks White', us: 1, them: 11, outcome: 'L' });
+  assert.equal(resultFor(byId(1408), 'Raiders').outcome, 'T'); // 5-5
+  assert.equal(resultFor(byId(1416), 'Winterhawks White').outcome, null); // no score yet
+});
+
+test('splitGames separates upcoming, awaiting-score and played games', () => {
+  const after = splitGames(games, 'Winterhawks White', '2026-12-06T10:46');
+  // Upcoming games come from the schedule page (ids starting "s-"), soonest first.
+  assert.deepEqual(after.upcoming.map((g) => g.datetime), ['2026-12-11T21:00', '2026-12-15T19:15', '2026-12-19T14:50', '2026-12-22T18:30']);
+  assert.deepEqual(after.awaiting.map((g) => g.id), [1416]);
+  assert.equal(after.played.length, 5);
+  assert.equal(after.played[0].id, 1412, 'played games are newest first');
+
+  const before = splitGames(games, 'Winterhawks White', '2026-12-05T18:00');
+  assert.deepEqual(before.upcoming[0].id, 1416);
+  assert.deepEqual(before.awaiting, []);
+});
+
+test('recentForm lists the last outcomes oldest first', () => {
+  assert.deepEqual(recentForm(games, 'Winterhawks White'), ['W', 'W', 'W', 'W', 'W']);
+  assert.deepEqual(recentForm(games, 'Winterhawks Blue'), ['W', 'L', 'W', 'T', 'L']);
+  assert.deepEqual(recentForm(games, 'Winterhawks Blue', 2), ['T', 'L']);
+});
+
+test('isStale flips after 24 hours', () => {
+  const updated = '2026-12-06T00:00:00Z';
+  const at = (h) => new Date(updated).getTime() + h * 36e5;
+  assert.equal(isStale(updated, at(23)), false);
+  assert.equal(isStale(updated, at(25)), true);
+  assert.equal(isStale(undefined, at(100)), false);
+});
+
+test('teamNames is alphabetical', () => {
+  const names = teamNames(standings);
+  assert.equal(names.length, 11);
+  assert.equal(names[0], 'Bruins');
+  assert.deepEqual(names, [...names].sort((a, b) => a.localeCompare(b)));
+});
+
+test('chooseInitialTeam prefers link, then saved team, then Winterhawks White', () => {
+  const teams = teamNames(standings);
+  assert.equal(chooseInitialTeam(teams, { hash: 'kings', stored: 'Bruins' }), 'Kings');
+  assert.equal(chooseInitialTeam(teams, { stored: 'Bruins' }), 'Bruins');
+  assert.equal(chooseInitialTeam(teams, {}), 'Winterhawks White');
+  assert.equal(chooseInitialTeam(teams, { hash: 'Nope', stored: 'Also nope' }), 'Winterhawks White');
+  const noWhite = teams.filter((t) => t !== 'Winterhawks White');
+  assert.equal(chooseInitialTeam(noWhite, {}), 'Bruins', 'falls back to the first team');
+});

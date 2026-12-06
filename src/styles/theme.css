@@ -1,0 +1,51 @@
+/*
+  Theme: every colour and size used by the site lives here.
+  To re-skin the site, change the values in this file; app.css only uses these names.
+*/
+
+:root {
+  color-scheme: light; /* light mode only, even if the phone is set to dark */
+
+  /* ---- Brand colours (sampled from the Winterhawks logo) ---- */
+  --brand-red: #df262a;
+  --brand-navy: #295882;
+  --brand-black: #201e1f;
+
+  /* ---- Page ---- */
+  --bg: #f3f4f6;
+  --card: #fff;
+  --text: #16181d;
+  --muted: #5a6372;
+  --line: #e2e5ea;
+  --accent: var(--brand-navy); /* links and the selected team's name */
+
+  /* ---- Header ---- */
+  --header-bg: var(--brand-navy);
+  --header-text: #fff;
+  --header-subtext: #dbe6f3;
+  --header-stripe: var(--brand-red);
+
+  /* ---- Cards, tabs, table ---- */
+  --card-accent: var(--brand-red); /* stripe on top of the team summary card */
+  --tab-active-bg: var(--brand-navy);
+  --tab-active-text: #fff;
+  --row-selected-bg: #e6eef7;
+  --row-selected-marker: var(--brand-red);
+  --game-time: var(--brand-navy); /* start time under each game's date */
+
+  /* ---- Win / loss / tie chips ---- */
+  --win: #14672f;
+  --win-bg: #def3e5;
+  --loss: #a8231c;
+  --loss-bg: #fbe4e2;
+  --tie: #6a5600;
+  --tie-bg: #fff1bd;
+
+  /* ---- Layout ---- */
+  --content-width: 640px;
+  --gutter: 16px;
+  --radius: 14px; /* cards, lists, table */
+  --radius-control: 12px; /* team picker and tab bar */
+  --radius-small: 10px; /* notices */
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}

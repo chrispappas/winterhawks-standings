@@ -1,0 +1,24 @@
+name = "winterhawks-u15-a2-nbc"
+main = "worker/index.js"
+compatibility_date = "2026-12-01"
+
+# Custom domain (already set up in Cloudflare; listed here so deploys keep it).
+routes = [
+  { pattern = "winterhawks.chrispappas.dev", custom_domain = true }
+]
+
+# Static site: `npm run build` puts the React app in dist/. Only these paths run Worker code;
+# everything else is served straight from static assets.
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+run_worker_first = ["/data.json", "/refresh"]
+
+# Holds the latest scraped data. Created with: npx wrangler kv namespace create DATA
+[[kv_namespaces]]
+binding = "DATA"
+id = "bdccb2d4c73c4292afd05674bb674533"
+
+# Every 3 hours (UTC): 00:00, 03:00, 06:00, 09:00, 12:00, 15:00, 18:00, 21:00 UTC.
+[triggers]
+crons = ["0 */3 * * *"]

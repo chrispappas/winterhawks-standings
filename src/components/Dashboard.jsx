@@ -1,0 +1,48 @@
+import { useMemo, useState } from 'react';
+import { useSelectedTeam } from '../hooks/useSelectedTeam.js';
+import { winnipegNow } from '../lib/format.js';
+import { isStale, recentForm } from '../lib/games.js';
+import { teamNames } from '../lib/teams.js';
+import GamesView from './GamesView.jsx';
+import StaleBanner from './StaleBanner.jsx';
+import StandingsTable from './StandingsTable.jsx';
+import Tabs from './Tabs.jsx';
+import TeamPicker from './TeamPicker.jsx';
+import TeamSummary from './TeamSummary.jsx';
+
+/** Everything below the header, once the data has loaded. */
+export default function Dashboard({ data }) {
+  const teams = useMemo(() => teamNames(data.standings), [data.standings]);
+  const [team, selectTeam] = useSelectedTeam(teams);
+  const [tab, setTab] = useState('games');
+
+  const rankIndex = data.standings.findIndex((s) => s.team === team);
+
+  // Tapping a team in the standings jumps to that team's games.
+  function handleStandingsSelect(name) {
+    selectTeam(name);
+    setTab('games');
+    window.scrollTo({ top: 0 });
+  }
+
+  return (
+    <>
+      <TeamPicker teams={teams} value={team} onChange={selectTeam} />
+      {isStale(data.updated) && <StaleBanner />}
+      {rankIndex >= 0 && (
+        <TeamSummary
+          standing={data.standings[rankIndex]}
+          rank={rankIndex + 1}
+          total={data.standings.length}
+          form={recentForm(data.games, team)}
+        />
+      )}
+      <Tabs value={tab} onChange={setTab} />
+      {tab === 'games' ? (
+        <GamesView games={data.games} team={team} now={winnipegNow()} />
+      ) : (
+        <StandingsTable standings={data.standings} selectedTeam={team} onSelectTeam={handleStandingsSelect} />
+      )}
+    </>
+  );
+}
