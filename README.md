@@ -1,7 +1,7 @@
-# Winterhawks standings mobile site
+# Hockey Winnipeg standings mobile site
 
 A simple, phone-friendly view of Hockey Winnipeg standings and game results for every A division (U9 to U18,
-male and female), with a division picker and a team picker (defaults to U15 A2 - NBC, Winterhawks White). Built with React + Vite, hosted on Cloudflare.
+male and female), with a division picker and a team picker. Built with React + Vite, hosted on Cloudflare.
 Unofficial and parent-run.
 
 ## What's on the site
@@ -15,7 +15,6 @@ Unofficial and parent-run.
 - **Standings tab:** the full table in Hockey Winnipeg's order, plus a calculated points percentage (P%).
   - Tap a column heading to sort by it; tap # to go back to the published order.
   - OTL appears only once some team has an overtime loss.
-  - Winterhawks White has the logo beside its name.
   - Tap a team to see its games.
 - On phones "Winterhawks" is shortened to "WH". The chosen division and team are kept in the link
   (`#league=u15-a2-nbc&team=Kings`) and on the device (each division remembers its own team).
@@ -37,19 +36,19 @@ src/
     LeaguePicker.jsx  TeamPicker.jsx  TeamSummary.jsx  Tabs.jsx
     GamesView.jsx  GameList.jsx  GameRow.jsx
     StandingsTable.jsx
-    TeamName.jsx             team name with optional logo and phone short name
+    TeamName.jsx             team name with its phone short name
   hooks/
     useJson.js             Loads /leagues.json and the chosen division's /data/<id>.json.
     useSelectedLeague.js   Remembers the chosen division (link + this device).
     useSelectedTeam.js     Remembers the chosen team in that division.
   lib/                     Plain functions with tests (no React):
-    constants.js           Default division and team, our team, short names, UTC-5 offset, stale-data limit.
+    constants.js           Short names, UTC-5 offset, stale-data limit, data addresses.
     leagues.js             Link (#league=…&team=…), which division to show first, grouping by age.
     format.js              Dates and times.
     games.js               Splits games into upcoming / waiting / results; win/loss from a team's view.
     standings.js           Column sorting, P%, record text ("5-0-0").
     teams.js               Team list, short names, which team to show first.
-public/                    Copied as-is: leagues.json + data/*.json (seed data), logo, icons, manifest.
+public/                    Copied as-is: leagues.json + data/*.json (seed data), icons, manifest.
 scripts/seed.mjs           Rebuilds the seed data from the live site (npm run seed).
 worker/
   index.js                 Cloudflare Worker: starts a refresh every 3 hours, runs queued jobs, serves the data.
@@ -65,8 +64,8 @@ wrangler.multi.toml        Same, for the separate multi-division deployment.
 Common edits:
 
 - **Colours, corner roundness, page width:** `src/styles/theme.css`
-- **Default team, "our team" (logo in standings), short names for phones ("WH"), how many upcoming games
-  show, "stale data" warning time:** `src/lib/constants.js`
+- **Short names for phones ("WH"), how many upcoming games show, "stale data" warning time:**
+  `src/lib/constants.js`
 - **Header text:** `src/components/Header.jsx`
 
 ## How the data stays fresh

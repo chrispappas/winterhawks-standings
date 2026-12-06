@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import { DEFAULT_SORT, SORT_COLUMNS, formatPct, nextSort, sortStandings, visibleColumns } from '../lib/standings.js';
-import { isOurTeam } from '../lib/teams.js';
 import TeamName from './TeamName.jsx';
 
 /**
  * Full standings, in the order Hockey Winnipeg publishes them until a column heading is tapped.
  * "#" is always the published place. Click or press Enter/Space on a row to pick that team.
  */
-export default function StandingsTable({ league, standings, selectedTeam, onSelectTeam }) {
+export default function StandingsTable({ standings, selectedTeam, onSelectTeam }) {
   const [sort, setSort] = useState(DEFAULT_SORT);
   const rows = sortStandings(standings, sort);
   const columns = visibleColumns(standings);
@@ -60,7 +59,7 @@ export default function StandingsTable({ league, standings, selectedTeam, onSele
               >
                 <td>{s.rank}</td>
                 <td className="team">
-                  <TeamName name={s.team} showLogo={isOurTeam(league, s.team)} />
+                  <TeamName name={s.team} />
                 </td>
                 <td>{s.gp}</td>
                 <td>{s.w}</td>

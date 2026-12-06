@@ -51,12 +51,7 @@ export default function Dashboard({ league, data, leaguePicker }) {
           scoresPublished={scoresPublished(data)}
         />
       ) : (
-        <StandingsTable
-          league={league}
-          standings={data.standings}
-          selectedTeam={team}
-          onSelectTeam={handleStandingsSelect}
-        />
+        <StandingsTable standings={data.standings} selectedTeam={team} onSelectTeam={handleStandingsSelect} />
       )}
     </>
   );

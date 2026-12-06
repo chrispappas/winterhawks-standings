@@ -6,7 +6,7 @@
 :root {
   color-scheme: light; /* light mode only, even if the phone is set to dark */
 
-  /* ---- Brand colours (sampled from the Winterhawks logo) ---- */
+  /* ---- Brand colours ---- */
   --brand-red: #df262a;
   --brand-navy: #295882;
   --brand-black: #201e1f;

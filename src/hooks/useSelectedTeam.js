@@ -1,20 +1,16 @@
 import { useCallback, useState } from 'react';
-import { DEFAULT_LEAGUE, DEFAULT_TEAM } from '../lib/constants.js';
 import { parseHash } from '../lib/leagues.js';
 import { chooseInitialTeam } from '../lib/teams.js';
 import { readStored, store, updateLink } from './storage.js';
 
-// Each division remembers its own team. Before there were divisions, the team was saved as plain "team".
+// Each division remembers its own team.
 const storageKey = (league) => `team:${league}`;
 
 function initialTeam(teams, league) {
   const hash = parseHash(window.location.hash);
-  const linkIsForThisLeague = hash.league ? hash.league === league : league === DEFAULT_LEAGUE;
-  const isDefault = league === DEFAULT_LEAGUE;
   return chooseInitialTeam(teams, {
-    hash: linkIsForThisLeague ? hash.team : '',
-    stored: readStored(storageKey(league)) || (isDefault ? readStored('team') : ''),
-    defaultTeam: isDefault ? DEFAULT_TEAM : '',
+    hash: hash.league === league ? hash.team : '',
+    stored: readStored(storageKey(league)),
   });
 }
 

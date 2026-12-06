@@ -2,7 +2,8 @@
 
 Unofficial, mobile-first mirror of Hockey Winnipeg's standings and game results for **every A division**
 (29 today: 18 male, 11 female), plus upcoming games from https://www.hockeywinnipeg.ca/a-male-team-schedules.
-A division picker and a team picker; defaults to **U15 A2 - NBC / Winterhawks White**. React 19 + Vite, served
+A division picker and a team picker. On this branch the site is **not Winterhawks-branded** (user, Dec 2026): no
+logos, no Winterhawks defaults; it keeps the navy/red colours and the "WH" short names. React 19 + Vite, served
 by a Cloudflare Worker that scrapes the source on a cron into Workers KV. The single-division version is live at
 https://winterhawks.chrispappas.dev (Worker `winterhawks-u15-a2-nbc`, `wrangler.toml`).
 
@@ -20,7 +21,7 @@ light, and favour maintainable code. The user deploys (`npm run deploy`) from th
 ## Decisions (keep them)
 
 - **Light mode only**, permanently (`color-scheme: light`, no dark styles).
-- **Navy header** with the Winterhawks logo and a red stripe under it. Brand colours from the logo: red `#DF262A`,
+- **Navy header** with a red stripe under it (no logo on this branch; the icons are a plain puck). Brand colours: red `#DF262A`,
   navy `#295882`, black `#201E1F`, white.
 - **CSS in separate files.** `src/styles/theme.css` holds every colour and size as a variable; `app.css` only
   uses those. `--radius-control` (12px) for picker and tab bar, `--radius` (14px) for cards, lists, table.
@@ -43,15 +44,13 @@ light, and favour maintainable code. The user deploys (`npm run deploy`) from th
   `src/lib/constants.js`, not `Intl`/`America/Winnipeg`: older tz data still has a UTC-6 winter. Functions
   in `src/lib/` take `now` as an argument so they stay testable.
 - Division ids come from the name: "U15 A2 - NBC" -> `u15-a2-nbc`. Links are `#league=<id>&team=<Name>`.
-  Division: link, then `localStorage` `league`, then `u15-a2-nbc`; an old link with only `#team=` means
-  `u15-a2-nbc`. Team (remembered per division, `team:<id>`; legacy key `team` for u15-a2-nbc): link, saved,
-  Winterhawks White (default division only), the first team starting "Winterhawks" (`CLUB`), then the first
-  alphabetically. Case-insensitive. Pickers sit side by side, stacked at 480px and below.
+  Division: link, then `localStorage` `league`, then the first in the list (U9 A1). Team (remembered per
+  division, `team:<id>`): link, saved, then the first alphabetically. Case-insensitive. No Winterhawks
+  defaults on this branch. Pickers sit side by side, stacked at 480px and below.
 - Divisions where teams have GP but no game has a score (U9 A1, U18 A2 - NBC, U9 female) don't publish scores:
   `scoresPublished()` hides "Waiting on score"/results and shows a note instead.
 - A game with no score whose start time has passed shows under "Waiting on score", not "Upcoming".
-- **Our team stands out** (the site is shared with other parents): `OUR_TEAM` (Winterhawks White in
-  `u15-a2-nbc` only; body-contact U15 A2 has a different White) gets the small logo in the standings. Team names go through `TeamName.jsx`, which swaps in short names (`SHORT_NAME_RULES`,
+- Team names go through `TeamName.jsx`, which swaps in short names (`SHORT_NAME_RULES`,
   "Winterhawks" -> "WH") at 480px and below via CSS. The team picker always shows full names.
 - Only the next upcoming game shows; the rest sit behind "Show N more" (`UPCOMING_SHOWN`).
 - Upcoming games show the opponent's record (W-L-T, `formatRecord`) and streak on the right, plus GF/GA on a
@@ -146,8 +145,8 @@ hit `/refresh?key=testkey&league=<id|directory>` (runs that job now) or `league=
 ## Open items
 
 - React version deployed Dec 6, 2026 (replaced the single-file version; existing KV data carried over).
-- Logo PNGs were cut from a JPG the user supplied (original not in the repo). They may want to confirm with the
-  association that using it is fine.
+- On `main`, the logo PNGs were cut from a JPG the user supplied (original not in the repo). This branch drops
+  the logo; its icons are a plain puck drawn with Pillow.
 - GitHub: https://github.com/chrispappas/winterhawks-standings (public). Pushes to `main` test and deploy via
   `.github/workflows/deploy.yml`; pull requests only test.
 

@@ -1,13 +1,3 @@
-// The division ("league") and team shown to someone visiting for the first time.
-export const DEFAULT_LEAGUE = 'u15-a2-nbc';
-export const DEFAULT_TEAM = 'Winterhawks White'; // in DEFAULT_LEAGUE
-
-// In any other division, the first team whose name starts with this is shown first.
-export const CLUB = 'Winterhawks';
-
-// "Our" team: gets the small logo in the standings so it stands out.
-export const OUR_TEAM = { league: 'u15-a2-nbc', team: 'Winterhawks White' };
-
 // Shorter team names for narrow screens (phones). Each rule replaces `from` with `to` in a team name,
 // e.g. "Winterhawks Blue" -> "WH Blue". The breakpoint is NARROW_MAX_WIDTH in src/styles/app.css.
 export const SHORT_NAME_RULES = [{ from: 'Winterhawks', to: 'WH' }];

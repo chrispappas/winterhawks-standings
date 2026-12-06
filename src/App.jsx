@@ -25,7 +25,7 @@ export default function App() {
   const division = useJson(league ? leagueDataUrl(league.id) : null);
 
   useEffect(() => {
-    if (league) document.title = `${league.name} · Winterhawks standings`;
+    if (league) document.title = `${league.name} standings`;
   }, [league]);
 
   const leaguePicker = leagues && <LeaguePicker leagues={leagues} value={leagueId} onChange={selectLeague} />;

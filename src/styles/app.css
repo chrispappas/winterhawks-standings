@@ -84,13 +84,6 @@ h2 {
   gap: 12px;
 }
 
-.logo {
-  display: block;
-  width: 50px;
-  height: 64px;
-  flex: none;
-}
-
 .top h1 {
   font-size: 1.2rem;
   line-height: 1.15;
@@ -524,15 +517,6 @@ td.pts {
   .name-short {
     display: inline;
   }
-}
-
-/* Our team in the standings: small logo in front of the name. The negative vertical margins let the logo
-   hang outside the line box, so the name stays on the same baseline as the rest of the row. */
-.team-logo {
-  width: auto;
-  height: 1.35em;
-  vertical-align: middle;
-  margin: -0.4em 5px -0.4em 0;
 }
 
 @media (max-width: 360px) {
