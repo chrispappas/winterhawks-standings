@@ -1,3 +1,4 @@
+import { FORM_GAMES } from '../lib/constants.js';
 import { ordinal } from '../lib/format.js';
 
 /** The big record card: W-L-T, rank, points / games / goals, recent form. */
@@ -28,7 +29,7 @@ export default function TeamSummary({ standing, rank, total, form }) {
 
       {form.length > 0 && (
         <div className="form">
-          <span className="form-label">Form</span>
+          <span className="form-label">{`Last ${FORM_GAMES}`}</span>
           {form.map((outcome, i) => (
             <span key={i} className={`chip ${outcome}`}>
               {outcome}

@@ -6,7 +6,7 @@ Unofficial and parent-run.
 
 ## What's on the site
 
-- **Team summary:** record, place ("4th place of 11 teams"), points, GP, GF, GA, last-five form and streak.
+- **Team summary:** record, place ("4th place of 11 teams"), points, GP, GF, GA, last 5 results and streak.
 - **Games tab:**
   - **Upcoming:** the next game, with the rest behind "Show N more". Each game shows the opponent's record,
     streak and GF/GA; GF/GA is hidden on very narrow phones.

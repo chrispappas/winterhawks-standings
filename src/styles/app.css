@@ -189,6 +189,7 @@ select {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   margin-right: 4px;
+  white-space: nowrap;
 }
 
 .chip {
