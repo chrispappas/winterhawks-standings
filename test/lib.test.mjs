@@ -22,9 +22,10 @@ test('formatTime uses a 12-hour clock', () => {
 });
 
 test('formatUpdated shows Winnipeg time', () => {
-  // Time zone data disagrees on Winnipeg's December offset (UTC-6 in older data, UTC-5 in newer), so accept both.
-  assert.match(formatUpdated('2026-12-06T16:48:30Z'), /^Dec 6 at 1[01]:48am$/);
-  assert.equal(formatUpdated('2026-07-01T17:05:00Z'), 'Jul 1 at 12:05pm'); // UTC-5 in summer either way
+  // Manitoba is UTC-5 all year.
+  assert.equal(formatUpdated('2026-12-06T16:48:30Z'), 'Dec 6 at 11:48am');
+  assert.equal(formatUpdated('2026-07-01T17:05:00Z'), 'Jul 1 at 12:05pm');
+  assert.equal(formatUpdated('2026-12-07T03:30:00Z'), 'Dec 6 at 10:30pm'); // crosses midnight
 });
 
 test('formatDay gives weekday and short date', () => {
@@ -32,12 +33,9 @@ test('formatDay gives weekday and short date', () => {
   assert.deepEqual(formatDay('2026-11-29T08:15'), { weekday: 'Sun', date: 'Nov 29' });
 });
 
-test('winnipegNow returns a Winnipeg wall-clock string a few hours behind UTC', () => {
-  const utc = new Date('2026-12-06T16:46:00Z');
-  const now = winnipegNow(utc);
-  assert.match(now, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/);
-  const hoursBehind = (utc.getTime() - new Date(now + ':00Z').getTime()) / 36e5;
-  assert.ok(hoursBehind === 5 || hoursBehind === 6, `unexpected offset ${hoursBehind}h`);
+test('winnipegNow is UTC-5 all year', () => {
+  assert.equal(winnipegNow(new Date('2026-12-06T16:46:00Z')), '2026-12-06T11:46');
+  assert.equal(winnipegNow(new Date('2026-07-01T04:10:00Z')), '2026-06-30T23:10');
 });
 
 test('resultFor reads a game from either team\'s point of view', () => {

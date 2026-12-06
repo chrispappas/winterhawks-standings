@@ -1,4 +1,4 @@
-import { TIME_ZONE } from './constants.js';
+import { UTC_OFFSET_HOURS } from './constants.js';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -32,7 +32,7 @@ export function ordinal(n) {
 
 /** The current Winnipeg wall-clock time in the same shape as game times: "2026-12-06T10:46". */
 export function winnipegNow(now = new Date()) {
-  return now.toLocaleString('sv-SE', { timeZone: TIME_ZONE }).replace(' ', 'T').slice(0, 16);
+  return new Date(now.getTime() + UTC_OFFSET_HOURS * 36e5).toISOString().slice(0, 16);
 }
 
 /** "Dec 6 at 10:48am" (Winnipeg time) for the "Updated …" line. Takes a UTC ISO timestamp. */

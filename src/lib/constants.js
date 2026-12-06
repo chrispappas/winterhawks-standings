@@ -1,5 +1,7 @@
 export const DEFAULT_TEAM = 'Winterhawks White';
-export const TIME_ZONE = 'America/Winnipeg';
+// Manitoba is permanently UTC-5 (no daylight saving). A fixed offset is used instead of the
+// 'America/Winnipeg' time zone because older phones and browsers still have the old UTC-6 winter rule.
+export const UTC_OFFSET_HOURS = -5;
 export const SOURCE_URL = 'https://www.hockeywinnipeg.ca/a2-u15-nbc';
 export const DATA_URL = '/data.json';
 

@@ -28,7 +28,8 @@ light, and favour maintainable code. The user deploys (`npm run deploy`) from th
   serving errors.
 - **Trust the site's standings order** instead of re-sorting (it is consistent with points, then fewest goals
   against, not goal difference).
-- **Time zone via `Intl` with `America/Winnipeg`.** Use that everywhere instead of a fixed UTC offset. Functions
+- **Manitoba is permanently UTC-5, no daylight saving** (user, Dec 2026). Use the fixed `UTC_OFFSET_HOURS` in
+  `src/lib/constants.js`, not `Intl`/`America/Winnipeg`: older tz data still has a UTC-6 winter. Functions
   in `src/lib/` take `now` as an argument so they stay testable.
 - Team selection: `#team=Name` in the URL, then the team saved in `localStorage`, then Winterhawks White, then the
   first alphabetically. Case-insensitive.
