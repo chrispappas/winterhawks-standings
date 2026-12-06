@@ -1,10 +1,17 @@
+import { useState } from 'react';
+import { DEFAULT_SORT, SORT_COLUMNS, nextSort, sortStandings } from '../lib/standings.js';
 import TeamName from './TeamName.jsx';
 
+const COLUMNS = Object.keys(SORT_COLUMNS);
+
 /**
- * Full standings, in the order Hockey Winnipeg publishes them.
- * Click or press Enter/Space on a row to pick that team.
+ * Full standings, in the order Hockey Winnipeg publishes them until a column heading is tapped.
+ * "#" is always the published place. Click or press Enter/Space on a row to pick that team.
  */
 export default function StandingsTable({ standings, selectedTeam, onSelectTeam }) {
+  const [sort, setSort] = useState(DEFAULT_SORT);
+  const rows = sortStandings(standings, sort);
+
   return (
     <>
       <h2>Standings</h2>
@@ -12,20 +19,33 @@ export default function StandingsTable({ standings, selectedTeam, onSelectTeam }
         <table>
           <thead>
             <tr>
-              <th>#</th>
-              <th className="team">Team</th>
-              <th>GP</th>
-              <th>W</th>
-              <th>L</th>
-              <th>T</th>
-              <th>OTL</th>
-              <th>PTS</th>
-              <th>GF</th>
-              <th>GA</th>
+              {COLUMNS.map((key) => {
+                const active = sort.key === key;
+                return (
+                  <th
+                    key={key}
+                    className={key === 'team' ? 'team' : undefined}
+                    aria-sort={active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined}
+                  >
+                    <button
+                      type="button"
+                      className={active ? 'sort active' : 'sort'}
+                      onClick={() => setSort((s) => nextSort(s, key))}
+                    >
+                      {SORT_COLUMNS[key].label}
+                      {active && key !== 'rank' && (
+                        <span className="sort-arrow" aria-hidden="true">
+                          {sort.dir === 'asc' ? '▲' : '▼'}
+                        </span>
+                      )}
+                    </button>
+                  </th>
+                );
+              })}
             </tr>
           </thead>
           <tbody>
-            {standings.map((s, i) => (
+            {rows.map((s) => (
               <tr
                 key={s.team}
                 className={s.team === selectedTeam ? 'selected' : undefined}
@@ -38,7 +58,7 @@ export default function StandingsTable({ standings, selectedTeam, onSelectTeam }
                   }
                 }}
               >
-                <td>{i + 1}</td>
+                <td>{s.rank}</td>
                 <td className="team">
                   <TeamName name={s.team} showLogo />
                 </td>
@@ -55,7 +75,11 @@ export default function StandingsTable({ standings, selectedTeam, onSelectTeam }
           </tbody>
         </table>
       </div>
-      <p className="note note-below">Tap a team to see its games. Order is as published by Hockey Winnipeg.</p>
+      <p className="note note-below">
+        {sort.key === 'rank'
+          ? 'Tap a column heading to sort, or a team to see its games. # is the place published by Hockey Winnipeg.'
+          : 'Sorted by ' + SORT_COLUMNS[sort.key].label + '. Tap # to go back to the published order.'}
+      </p>
     </>
   );
 }

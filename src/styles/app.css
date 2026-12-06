@@ -393,6 +393,40 @@ td {
   border-top: 1px solid var(--line);
 }
 
+/* Column headings are buttons that sort the table. */
+th .sort {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+th .sort.active {
+  color: var(--accent);
+  font-weight: 800;
+}
+
+th .sort {
+  position: relative;
+}
+
+/* The arrow sits centred under the label, in the heading's bottom padding: it takes no width, so it never
+   crowds the narrow neighbouring columns or re-flows the table. */
+.sort-arrow {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.7em;
+  line-height: 1;
+  margin-top: 1px;
+}
+
 tbody tr:first-child td {
   border-top: 0;
 }

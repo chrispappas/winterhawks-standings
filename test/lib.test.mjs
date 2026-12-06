@@ -97,3 +97,29 @@ test('shortTeamName applies the narrow-screen rules', () => {
   assert.equal(shortTeamName('Kings'), 'Kings');
   assert.equal(shortTeamName('Canucks-DL', [{ from: 'Canucks', to: 'CNK' }]), 'CNK-DL');
 });
+
+test('sortStandings keeps the published rank and breaks ties by it', async () => {
+  const { sortStandings, nextSort, DEFAULT_SORT } = await import('../src/lib/standings.js');
+  const def = sortStandings(standings);
+  assert.deepEqual(def.map((s) => s.team), standings.map((s) => s.team), 'default is the site order');
+  assert.deepEqual(def.map((s) => s.rank), standings.map((_, i) => i + 1));
+
+  const byGf = sortStandings(standings, { key: 'gf', dir: 'desc' });
+  assert.equal(byGf[0].team, 'Winterhawks Blue'); // 44 GF
+  assert.equal(byGf[0].rank, 5, 'rank stays the published place');
+  // WJHA and Winterhawks White both have 31 GF: WJHA is placed higher on the site, so it comes first.
+  assert.deepEqual(byGf.filter((s) => s.gf === 31).map((s) => s.team), ['WJHA', 'Winterhawks White']);
+
+  const byTeam = sortStandings(standings, { key: 'team', dir: 'asc' });
+  assert.deepEqual(byTeam.map((s) => s.team), [...standings.map((s) => s.team)].sort((a, b) => a.localeCompare(b)));
+
+  assert.deepEqual(nextSort(DEFAULT_SORT, 'pts'), { key: 'pts', dir: 'desc' });
+  assert.deepEqual(nextSort({ key: 'pts', dir: 'desc' }, 'pts'), { key: 'pts', dir: 'asc' });
+  assert.deepEqual(nextSort({ key: 'pts', dir: 'asc' }, 'team'), { key: 'team', dir: 'asc' });
+});
+
+test('first tap on L or GA shows the best teams first', async () => {
+  const { nextSort, DEFAULT_SORT } = await import('../src/lib/standings.js');
+  assert.deepEqual(nextSort(DEFAULT_SORT, 'ga'), { key: 'ga', dir: 'asc' });
+  assert.deepEqual(nextSort(DEFAULT_SORT, 'l'), { key: 'l', dir: 'asc' });
+});

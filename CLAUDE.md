@@ -38,6 +38,9 @@ light, and favour maintainable code. The user deploys (`npm run deploy`) from th
   standings. Team names go through `TeamName.jsx`, which swaps in short names (`SHORT_NAME_RULES`,
   "Winterhawks" -> "WH") at 480px and below via CSS. The team picker always shows full names.
 - Only the next upcoming game shows; the rest sit behind "Show N more" (`UPCOMING_SHOWN`).
+- Standings columns sort by tapping the heading (`src/lib/standings.js`). First tap shows the best teams first
+  (most W/PTS/GF, fewest L/GA); ties keep the site's order; "#" is always the published place, and tapping it
+  restores the site's order. The arrow sits under the label so it never widens a column.
 - Footer says "Unofficial, parent-run site" and links to the source page.
 - Template-literal text in JSX (`{`${a} · ${b}`}`) in `GameRow`, `TeamSummary` and `Footer` is deliberate: it
   kept the React port pixel-identical to the earlier single-file version.
