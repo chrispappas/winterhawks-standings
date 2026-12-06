@@ -22,8 +22,9 @@ test('formatTime uses a 12-hour clock', () => {
 });
 
 test('formatUpdated shows Winnipeg time', () => {
-  assert.equal(formatUpdated('2026-12-06T16:48:30Z'), 'Dec 6 at 10:48am'); // UTC-6 in December
-  assert.equal(formatUpdated('2026-07-01T17:05:00Z'), 'Jul 1 at 12:05pm'); // UTC-5 in summer
+  // Time zone data disagrees on Winnipeg's December offset (UTC-6 in older data, UTC-5 in newer), so accept both.
+  assert.match(formatUpdated('2026-12-06T16:48:30Z'), /^Dec 6 at 1[01]:48am$/);
+  assert.equal(formatUpdated('2026-07-01T17:05:00Z'), 'Jul 1 at 12:05pm'); // UTC-5 in summer either way
 });
 
 test('formatDay gives weekday and short date', () => {
