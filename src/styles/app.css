@@ -440,17 +440,13 @@ td.pts {
   }
 }
 
-/* Our team in the standings: small logo in front of the name. */
-.team-name.ours {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
+/* Our team in the standings: small logo in front of the name. The negative vertical margins let the logo
+   hang outside the line box, so the name stays on the same baseline as the rest of the row. */
 .team-logo {
-  flex: none;
   width: auto;
   height: 1.35em;
+  vertical-align: middle;
+  margin: -0.4em 5px -0.4em 0;
 }
 
 @media (max-width: 360px) {
