@@ -38,6 +38,8 @@ light, and favour maintainable code. The user deploys (`npm run deploy`) from th
   standings. Team names go through `TeamName.jsx`, which swaps in short names (`SHORT_NAME_RULES`,
   "Winterhawks" -> "WH") at 480px and below via CSS. The team picker always shows full names.
 - Only the next upcoming game shows; the rest sit behind "Show N more" (`UPCOMING_SHOWN`).
+- Upcoming games show the opponent's record (W-L-T, `formatRecord`) and streak on the right, plus GF/GA on a
+  second line, which is hidden at 360px and below because it pushes opponent names onto two lines.
 - Standings columns sort by tapping the heading (`src/lib/standings.js`). First tap shows the best teams first
   (most W/PTS/GF, fewest L/GA); ties keep the site's order; "#" is always the published place, and tapping it
   restores the site's order. The arrow sits under the label so it never widens a column.

@@ -13,7 +13,7 @@ function Section({ title, children }) {
 }
 
 /** One team's games: upcoming, games still waiting on a score, then results. */
-export default function GamesView({ games, team, now }) {
+export default function GamesView({ games, standings, team, now }) {
   const { upcoming, awaiting, played } = splitGames(games, team, now);
   const [showAllUpcoming, setShowAllUpcoming] = useState(false);
   const hiddenCount = upcoming.length - UPCOMING_SHOWN;
@@ -24,7 +24,7 @@ export default function GamesView({ games, team, now }) {
       <Section title="Upcoming">
         {upcoming.length ? (
           <>
-            <GameList games={shownUpcoming} team={team} />
+            <GameList games={shownUpcoming} team={team} standings={standings} />
             {hiddenCount > 0 && (
               <button
                 type="button"

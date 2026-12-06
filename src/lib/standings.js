@@ -50,3 +50,8 @@ export function nextSort(current, key) {
   if (current.key !== key) return { key, dir: SORT_COLUMNS[key].firstDir };
   return { key, dir: current.dir === 'asc' ? 'desc' : 'asc' };
 }
+
+/** "5-0-0" (W-L-T), with OTL added as a fourth number only once the team has one. */
+export function formatRecord({ w, l, t, otl }) {
+  return [w, l, t, ...(otl > 0 ? [otl] : [])].join('-');
+}

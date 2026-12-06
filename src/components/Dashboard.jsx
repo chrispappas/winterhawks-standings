@@ -39,7 +39,7 @@ export default function Dashboard({ data }) {
       )}
       <Tabs value={tab} onChange={setTab} />
       {tab === 'games' ? (
-        <GamesView key={team} games={data.games} team={team} now={winnipegNow()} />
+        <GamesView key={team} games={data.games} standings={data.standings} team={team} now={winnipegNow()} />
       ) : (
         <StandingsTable standings={data.standings} selectedTeam={team} onSelectTeam={handleStandingsSelect} />
       )}

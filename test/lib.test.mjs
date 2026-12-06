@@ -136,3 +136,9 @@ test('points percentage and the OTL column rule', async () => {
   assert.ok(!visibleColumns(standings).includes('otl'), 'OTL hidden while every team has 0');
   assert.ok(visibleColumns(standings.map((s, i) => (i === 3 ? { ...s, otl: 1 } : s))).includes('otl'));
 });
+
+test('formatRecord: W-L-T, with OTL only when non-zero', async () => {
+  const { formatRecord } = await import('../src/lib/standings.js');
+  assert.equal(formatRecord({ w: 5, l: 0, t: 0, otl: 0 }), '5-0-0');
+  assert.equal(formatRecord({ w: 3, l: 3, t: 1, otl: 2 }), '3-3-1-2');
+});
