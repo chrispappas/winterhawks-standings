@@ -92,6 +92,9 @@ export function parseGames(rows) {
     const hs = row[home + 1];
     const vs = row[visitor + 1];
     const played = /^\d+$/.test(hs) && /^\d+$/.test(vs);
+    // The results table's OTL column has been blank for every game so far, so its format is unknown;
+    // keep whatever it says (only when non-empty) so overtime games can be handled once they appear.
+    const otl = c('otl') >= 0 ? row[c('otl')] : '';
     out.push({
       id: optInt(row[c('orderid')]) || i + 1,
       game_no: optInt(row[c('gamedivnumber')]),
@@ -102,6 +105,7 @@ export function parseGames(rows) {
       arena: row[c('arena')] || '',
       datetime: toIso(row[c('gamedatetime')]),
       played,
+      ...(otl ? { otl } : {}),
     });
   });
   out.sort((a, b) => a.datetime.localeCompare(b.datetime) || a.id - b.id);

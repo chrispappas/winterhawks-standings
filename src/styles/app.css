@@ -352,7 +352,7 @@ select {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  overflow: hidden;
+  overflow-x: auto; /* very narrow phones scroll the table sideways rather than squash it */
 }
 
 table {
@@ -366,6 +366,18 @@ th,
 td {
   padding: 10px 4px;
   text-align: center;
+}
+
+/* Small phones (e.g. iPhone SE): tighten the table so long team names fit without scrolling. */
+@media (max-width: 360px) {
+  table {
+    font-size: 0.82rem;
+  }
+  th,
+  td {
+    padding-left: 3px;
+    padding-right: 3px;
+  }
 }
 
 th {
@@ -405,11 +417,22 @@ td.team {
 
 td.team {
   font-weight: 600;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal; /* wrap at spaces and hyphens, never mid-word */
 }
 
 td.pts {
   font-weight: 700;
+}
+
+@media (max-width: 360px) {
+  th:first-child,
+  td:first-child {
+    padding-left: 8px;
+  }
+  th:last-child,
+  td:last-child {
+    padding-right: 8px;
+  }
 }
 
 tbody tr {

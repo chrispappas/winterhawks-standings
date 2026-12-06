@@ -18,3 +18,13 @@ test('real Hockey Winnipeg page parses to the seed data', () => {
   assert.deepEqual(parsed.standings, standings);
   assert.deepEqual(parsed.games, games);
 });
+
+test('a game\'s OTL value is kept when the site fills it in', () => {
+  const html = readFileSync(here('./live-page.html'), 'utf8');
+  // Fill the OTL cell (right after the visitor score) of a game where Winterhawks White is the visitor.
+  const filled = html.replace(/(<td>Winterhawks White<\/td>\s*<td>\d+<\/td>\s*<td>)(\s*)(<\/td>)/, '$1OT$3');
+  assert.notEqual(filled, html, 'test setup: expected to fill an OTL cell');
+  const games = parsePage(filled).games;
+  assert.equal(games.filter((g) => g.otl === 'OT').length, 1);
+  assert.ok(parsePage(html).games.every((g) => !('otl' in g)), 'blank OTL cells add nothing');
+});

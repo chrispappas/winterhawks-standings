@@ -3,8 +3,6 @@
  * Click or press Enter/Space on a row to pick that team.
  */
 export default function StandingsTable({ standings, selectedTeam, onSelectTeam }) {
-  const showOtl = standings.some((s) => s.otl > 0);
-
   return (
     <>
       <h2>Standings</h2>
@@ -18,7 +16,7 @@ export default function StandingsTable({ standings, selectedTeam, onSelectTeam }
               <th>W</th>
               <th>L</th>
               <th>T</th>
-              {showOtl && <th>OTL</th>}
+              <th>OTL</th>
               <th>PTS</th>
               <th>GF</th>
               <th>GA</th>
@@ -44,7 +42,7 @@ export default function StandingsTable({ standings, selectedTeam, onSelectTeam }
                 <td>{s.w}</td>
                 <td>{s.l}</td>
                 <td>{s.t}</td>
-                {showOtl && <td>{s.otl}</td>}
+                <td>{s.otl}</td>
                 <td className="pts">{s.pts}</td>
                 <td>{s.gf}</td>
                 <td>{s.ga}</td>

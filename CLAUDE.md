@@ -53,7 +53,9 @@ The "captcha" text in the HTML is the theme's privacy settings, not a challenge.
   `/data.json` is Winnipeg wall-clock time with no zone suffix.
 - Blank scores mean unplayed or unscored; `played` = both scores numeric.
 - Points = 2 per win + 1 per tie (verified against every team). OTL has always been 0, so how overtime and
-  shootout results are scored is unknown.
+  shootout results are scored is unknown. The standings table always shows the OTL column.
+- The results table also has a per-game OTL column, blank for every game so far (format unknown). The parser keeps
+  any non-empty value as `otl` on that game; nothing displays it yet.
 
 ### Schedule page (`worker/schedule.js`)
 
