@@ -35,12 +35,15 @@ const json = (body) =>
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=300' },
   });
 
+// LEAGUES (a wrangler.toml var, e.g. "u15-a2-nbc") limits a site to some divisions; unset means all.
+const onlyLeagues = (env) => (env.LEAGUES ? env.LEAGUES.split(',').map((s) => s.trim()).filter(Boolean) : null);
+
 /** Runs one job, never throwing. After the directory job, queues every division's job. */
 async function run(job, env, { queueDivisions = true } = {}) {
   const store = kvStore(env);
   let result;
   try {
-    result = { ok: true, ...(await runJob(job, { store, fetchPage })) };
+    result = { ok: true, ...(await runJob(job, { store, fetchPage, only: onlyLeagues(env) })) };
   } catch (e) {
     result = { ok: false, job, error: e.message };
   }

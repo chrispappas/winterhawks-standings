@@ -1,27 +1,33 @@
-# Winterhawks standings site
+# Winterhawks / Winnipeg hockey standings sites
 
-Unofficial, mobile-first mirror of Hockey Winnipeg's standings and game results for **every A division**
-(29 today: 18 male, 11 female), plus upcoming games from https://www.hockeywinnipeg.ca/a-male-team-schedules.
-A division picker and a team picker. On this branch the site is **not Winterhawks-branded** (user, Dec 2026): no
-logos, no Winterhawks defaults; it keeps the navy/red colours and the "WH" short names. React 19 + Vite, served
-by a Cloudflare Worker that scrapes the source on a cron into Workers KV. The single-division version is live at
-https://winterhawks.chrispappas.dev (Worker `winterhawks-u15-a2-nbc`, `wrangler.toml`).
+Unofficial, mobile-first mirrors of Hockey Winnipeg's standings and game results, plus upcoming games from
+https://www.hockeywinnipeg.ca/a-male-team-schedules. **One codebase, two sites** (user, Dec 2026):
 
-**Multi-division branch (`claude/multi-league`, Dec 2026):** the user wants it deployed **separately** from
-the live site first: `wrangler.multi.toml` (Worker `winterhawks-standings-multi`, workers.dev only, its own KV
-namespace and queue), `npm run deploy:multi`. Don't point it at the live domain or KV until the user says so.
+| Site | Address | Shows | Config | Worker |
+|---|---|---|---|---|
+| Winterhawks | https://winterhawks.chrispappas.dev | U15 A2 NBC only, Winterhawks branding, defaults to Winterhawks White | `sites/winterhawks/`, `wrangler.toml` | `winterhawks-u15-a2-nbc` |
+| wpghockey | https://wpghockey.chrispappas.dev | every A division (29: 18 male, 11 female), no club branding | `sites/wpghockey/`, `wrangler.wpghockey.toml` | `winterhawks-standings-multi` (name kept from when it was first created) |
+
+Each site has `sites/<name>/config.js` (title, logo, divisions, defaults, `ourTeam`, `crossLink`), imported in the
+app as `@site`, and `sites/<name>/public/` (logo, icons, manifest, seed data). The site is the Vite mode
+(`vite --mode winterhawks`); builds go to `dist/<name>/`. The Worker code is shared; `LEAGUES` in a wrangler file
+limits its divisions. Put differences between the sites in the site configs, not in `if (site === …)` code.
+The Winterhawks site links to wpghockey in its footer; **not the other way round** (user). React 19 + Vite,
+each site served by a Cloudflare Worker that scrapes the source into Workers KV.
 
 `README.md` has the file tree, commands, deploy and refresh-check steps.
 
 ## The user
 
 A parent of a Winterhawks White player, not a full-time developer. Give step-by-step instructions, keep tooling
-light, and favour maintainable code. The user deploys (`npm run deploy`) from their own Cloudflare account.
+light, and favour maintainable code. The user deploys from their own Cloudflare account; pushes to `main` deploy both sites
+(`npm run deploy` = `deploy:winterhawks` + `deploy:wpghockey`).
 
 ## Decisions (keep them)
 
 - **Light mode only**, permanently (`color-scheme: light`, no dark styles).
-- **Navy header** with a red stripe under it (no logo on this branch; the icons are a plain puck). Brand colours: red `#DF262A`,
+- **Navy header** with a red stripe under it, on both sites. The Winterhawks site has the Winterhawks logo
+  (header, icons, beside `ourTeam` in standings); wpghockey has none, and plain puck icons. Brand colours: red `#DF262A`,
   navy `#295882`, black `#201E1F`, white.
 - **CSS in separate files.** `src/styles/theme.css` holds every colour and size as a variable; `app.css` only
   uses those. `--radius-control` (12px) for picker and tab bar, `--radius` (14px) for cards, lists, table.
@@ -36,21 +42,23 @@ light, and favour maintainable code. The user deploys (`npm run deploy`) from th
 - **Keep last good data.** The parser throws on anything unexpected; the Worker writes KV only after a
   successful parse. KV keys: `index` (division list, served as `/leagues.json`), `div:<id>` (served as
   `/data/<id>.json`; `/data.json` still serves `u15-a2-nbc` for old clients), `schedule:<id>` (that division's raw
-  schedule rows). Before the first refresh the Worker falls back to the seed files in `public/`. The client shows a stale banner after 24 h (`STALE_AFTER_HOURS`) instead of the Worker
+  schedule rows). Before the first refresh the Worker falls back to the site's seed files (`sites/<name>/public/`). The client shows a stale banner after 24 h (`STALE_AFTER_HOURS`) instead of the Worker
   serving errors.
 - **Trust the site's standings order** instead of re-sorting (it is consistent with points, then fewest goals
   against, not goal difference).
 - **Manitoba is permanently UTC-5, no daylight saving** (user, Dec 2026). Use the fixed `UTC_OFFSET_HOURS` in
   `src/lib/constants.js`, not `Intl`/`America/Winnipeg`: older tz data still has a UTC-6 winter. Functions
   in `src/lib/` take `now` as an argument so they stay testable.
-- **The address is the selection** (`src/lib/route.js`, `useRoute`): `/<division id>/<team slug>`, e.g.
-  `/u15-a2-nbc/winterhawks-white`. Division ids and team slugs use the same rule ("U15 A2 - NBC" ->
-  `u15-a2-nbc`). Division: address, then `localStorage` `league`, then the first in the list (U9 A1). Team
-  (remembered per division, `team:<id>`): address, saved, then the first alphabetically. Matching is by slug, so
-  case and punctuation don't matter. Picking a division or team adds a history entry (Back works); the app
-  then corrects the address to the full canonical form without one. The Worker's assets use
-  `not_found_handling = "single-page-application"` so any such path serves index.html. No Winterhawks
-  defaults on this branch. Pickers sit side by side, stacked at 480px and below.
+- **The address is the selection** (`src/lib/route.js`, `useRoute`): `/<division id>/<team slug>` on wpghockey
+  (`/u15-a2-nbc/winterhawks-white`), just `/<team slug>` on a one-division site like Winterhawks
+  (`/winterhawks-white`; no division picker there). Division ids and team slugs use the same rule ("U15 A2 -
+  NBC" -> `u15-a2-nbc`). Division: address, then `localStorage` `league`, then the site's `defaultLeague`,
+  then the first in the list. Team (remembered per division, `team:<id>`): address, saved, the site's
+  `defaultTeam`, then the first alphabetically. Matching is by slug, so case and punctuation don't matter.
+  Picking adds a history entry (Back works); the app then corrects the address to the canonical form without
+  one. Old `#team=` links are not supported (user). The Worker's assets use
+  `not_found_handling = "single-page-application"` so any such path serves index.html. Pickers sit side by
+  side, stacked at 480px and below.
 - Divisions where teams have GP but no game has a score (U9 A1, U18 A2 - NBC, U9 female) don't publish scores:
   `scoresPublished()` hides "Waiting on score"/results and shows a note instead.
 - A game with no score whose start time has passed shows under "Waiting on score", not "Upcoming".
@@ -67,6 +75,8 @@ light, and favour maintainable code. The user deploys (`npm run deploy`) from th
   links `REPO_URL` (both in `constants.js`).
 - Template-literal text in JSX (`{`${a} · ${b}`}`) in `GameRow`, `TeamSummary` and `Footer` is deliberate: it
   kept the React port pixel-identical to the earlier single-file version.
+- The Winterhawks site was checked element-by-element against the pre-split `main` build (Dec 6, 2026) and is
+  identical apart from the footer's wpghockey link. Keep it that way unless the user asks for changes.
 
 ## Source page facts
 
@@ -135,22 +145,25 @@ styles stripped), `test/schedule-page.html` (schedule table only, our division p
 copy, then fix the parser and its test together.
 
 `test/u15-a2-nbc-data.json` is the test reference: its numeric-id games equal the parsed `live-page.html`, its
-`s-` games are the merged schedule, and the lib tests assert on its contents.
+`s-` games are the merged schedule, and the lib tests assert on its contents. `test/sites.test.mjs` checks each
+site config against its seed data and wrangler file.
 
-`public/leagues.json` and `public/data/*.json` are the seed (served until the first KV refresh, and by
-`npm run dev`). `npm run seed` rebuilds them from the live site (~31 fetches, 1 s apart); `npm run seed -- <dir>`
-caches pages in `<dir>`. The lib tests read `public/leagues.json`.
+`sites/<name>/public/leagues.json` and `data/*.json` are each site's seed (served until the first KV refresh,
+and by `npm run dev` / `npm run dev:wpghockey`). `npm run seed` rebuilds both from the live site (~31 fetches,
+1 s apart); `npm run seed -- <dir>` caches pages in `<dir>`. The lib tests read the wpghockey seed.
 
-To exercise the Worker locally: `npm run build`, then the `worker` entry in `.claude/launch.json`
-(`npx wrangler dev --config wrangler.multi.toml --local --test-scheduled --port 8787 --var REFRESH_KEY:testkey`);
+To exercise a Worker locally: `npm run build`, then the `worker` (Winterhawks, port 8787) or
+`worker:wpghockey` (8788) entry in `.claude/launch.json` (`npx wrangler dev [--config wrangler.wpghockey.toml]
+--local --test-scheduled --var REFRESH_KEY:testkey`);
 hit `/refresh?key=testkey&league=<id|directory>` (runs that job now) or `league=all` /
 `/__scheduled?cron=0+*/3+*+*+*` (queues a full cycle; watch the dev server log).
 
 ## Open items
 
 - React version deployed Dec 6, 2026 (replaced the single-file version; existing KV data carried over).
-- On `main`, the logo PNGs were cut from a JPG the user supplied (original not in the repo). This branch drops
-  the logo; its icons are a plain puck drawn with Pillow.
+- The Winterhawks logo PNGs (`sites/winterhawks/public/`) were cut from a JPG the user supplied (original not in
+  the repo). They may want to confirm with the association that using it is fine. wpghockey's puck icons were
+  drawn with Pillow.
 - GitHub: https://github.com/chrispappas/winterhawks-standings (public). Pushes to `main` test and deploy via
   `.github/workflows/deploy.yml`; pull requests only test.
 

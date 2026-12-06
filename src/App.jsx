@@ -1,3 +1,4 @@
+import site from '@site';
 import { useCallback, useEffect } from 'react';
 import Dashboard from './components/Dashboard.jsx';
 import Footer from './components/Footer.jsx';
@@ -12,6 +13,10 @@ import { formatUpdated } from './lib/format.js';
 import { chooseLeague } from './lib/leagues.js';
 import { buildPath } from './lib/route.js';
 
+// A site with one division has no division picker, a fixed title and addresses without the division (/kings).
+const singleLeague = site.leagues?.length === 1 ? site.leagues[0] : '';
+const routeOptions = { singleLeague };
+
 function subtitleFor({ status, data }) {
   if (status === 'loading') return 'Loading…';
   if (status === 'error') return 'Couldn’t load the latest data. Try again in a minute.';
@@ -22,10 +27,12 @@ function subtitleFor({ status, data }) {
 
 export default function App() {
   const index = useJson(LEAGUES_URL);
-  const leagues = index.data?.leagues;
-  const [route, navigate] = useRoute();
-  const leagueId = leagues && chooseLeague(leagues, { fromPath: route.league, stored: readStored('league') });
+  const leagues = index.data?.leagues.filter((l) => !site.leagues || site.leagues.includes(l.id));
+  const [route, navigate] = useRoute(routeOptions);
+  const leagueId =
+    leagues?.length && chooseLeague(leagues, { fromPath: route.league, stored: readStored('league'), fallback: site.defaultLeague });
   const league = leagues?.find((l) => l.id === leagueId);
+  const division = useJson(league ? leagueDataUrl(league.id) : null);
 
   // Picking a division goes to /<division>; Dashboard then fills in the team.
   const selectLeague = useCallback(
@@ -35,30 +42,36 @@ export default function App() {
     },
     [navigate],
   );
-  const division = useJson(league ? leagueDataUrl(league.id) : null);
+  const pathFor = useCallback((team) => buildPath(leagueId, team, routeOptions), [leagueId]);
+  const title = singleLeague ? site.title : league?.name || site.title;
 
+  // Once a division has loaded, Dashboard puts the team in the tab title instead.
   useEffect(() => {
-    if (league) document.title = `${league.name} standings`;
-  }, [league]);
+    if (division.status !== 'ready') document.title = title;
+  }, [title, division.status]);
 
-  const leaguePicker = leagues && <LeaguePicker leagues={leagues} value={leagueId} onChange={selectLeague} />;
+  const leaguePicker = leagues && !singleLeague && (
+    <LeaguePicker leagues={leagues} value={leagueId} onChange={selectLeague} />
+  );
 
   return (
     <>
-      <Header title={league?.name} subtitle={subtitleFor(index.status === 'error' ? index : division)} />
+      <Header title={title} subtitle={subtitleFor(index.status === 'error' ? index : division)} />
       <div className="wrap">
         {division.status === 'ready' ? (
           <Dashboard
             key={leagueId}
             league={league}
+            title={title}
             data={division.data}
-            route={route}
+            teamFromPath={route.team}
+            pathFor={pathFor}
             navigate={navigate}
             leaguePicker={leaguePicker}
           />
         ) : (
           leagues && (
-            <div className="pickers">
+            <div className={leaguePicker ? 'pickers' : 'pickers single'}>
               {leaguePicker}
               <TeamPicker teams={[]} />
             </div>

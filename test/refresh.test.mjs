@@ -72,6 +72,16 @@ test('directory job stores the division list and each division\'s schedule rows'
   assert.ok(get(memory, 'schedule:u15-a2-nbc').html.includes('Winterhawks White'));
 });
 
+test('directory job can be limited to some divisions', async () => {
+  const { memory, deps } = setup();
+  const r = await refreshDirectory({ ...deps, only: ['u15-a2-nbc'] });
+  assert.deepEqual(r, { job: DIRECTORY, leagues: 1, schedules: 1, warnings: [] });
+  assert.deepEqual(get(memory, 'index').leagues.map((l) => l.id), ['u15-a2-nbc']);
+  assert.ok(!memory.has('schedule:u15-a2'), 'other divisions\' schedules not stored');
+  const missing = await refreshDirectory({ ...deps, only: ['u15-a2-nbc', 'u99-z1'] });
+  assert.match(missing.warnings[0], /u99-z1/);
+});
+
 test('directory job keeps the last good list and schedule when a page fails', async () => {
   const { memory, deps } = setup();
   await refreshDirectory(deps);

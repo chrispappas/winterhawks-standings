@@ -2,10 +2,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { parsePath } from '../lib/route.js';
 
 /**
- * The address bar as { league, team } slugs, kept up to date with Back/Forward. Returns [route, navigate].
+ * The address bar as { league, team } slugs (`options` as for parsePath), kept up to date with Back/Forward. Returns [route, navigate].
  * navigate(path) adds a history entry; navigate(path, { replace: true }) corrects the address without one.
  */
-export function useRoute() {
+export function useRoute(options) {
   const [path, setPath] = useState(() => window.location.pathname);
 
   useEffect(() => {
@@ -21,5 +21,5 @@ export function useRoute() {
     setPath(to);
   }, []);
 
-  return [parsePath(path), navigate];
+  return [parsePath(path, options), navigate];
 }

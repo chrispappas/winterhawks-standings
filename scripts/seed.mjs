@@ -1,14 +1,15 @@
-// Rebuilds the seed data in public/ (leagues.json and data/<id>.json) by running the Worker's refresh jobs
-// here in Node against the live site. The seed is what the site serves until the Worker's first refresh,
-// and what `npm run dev` shows.
+// Rebuilds each site's seed data (sites/<site>/public/leagues.json and data/<id>.json) by running the
+// Worker's refresh jobs here in Node against the live site. The seed is what a site serves until its Worker's
+// first refresh, and what `npm run dev` shows. Every division is fetched once; each site gets the divisions
+// its config lists.
 //
 //   npm run seed                 fetch every page (about 30, one per second)
 //   npm run seed -- <folder>     also keep each downloaded page in <folder> and reuse it next time
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { SITES } from '../sites/index.js';
 import { DIRECTORY, refreshDirectory, refreshDivision } from '../worker/refresh.js';
 
-const root = new URL('../public/', import.meta.url).pathname;
 const cache = process.argv[2];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -23,29 +24,15 @@ async function fetchPage(url) {
   return html;
 }
 
-// Schedules stay in memory; the index and division data become files in public/.
 const memory = new Map();
-const fileFor = (key) => (key === 'index' ? join(root, 'leagues.json') : key.startsWith('div:') ? join(root, 'data', `${key.slice(4)}.json`) : null);
-const store = {
-  async get(key) {
-    return memory.get(key) ?? null;
-  },
-  async put(key, value) {
-    memory.set(key, value);
-    const file = fileFor(key);
-    if (file) writeFileSync(file, JSON.stringify(JSON.parse(value), null, 1) + '\n');
-  },
-};
-
+const store = { get: async (key) => memory.get(key) ?? null, put: async (key, value) => void memory.set(key, value) };
 if (cache) mkdirSync(cache, { recursive: true });
-rmSync(join(root, 'data'), { recursive: true, force: true });
-mkdirSync(join(root, 'data'));
 
 const deps = { store, fetchPage };
 console.log(DIRECTORY, JSON.stringify(await refreshDirectory(deps)));
-const { leagues } = JSON.parse(memory.get('index'));
+const index = JSON.parse(memory.get('index'));
 let failed = 0;
-for (const { id } of leagues) {
+for (const { id } of index.leagues) {
   try {
     const r = await refreshDivision(id, deps);
     console.log(id, `${r.teams} teams, ${r.games} games (${r.unplayed} unplayed)`, r.warnings.length ? r.warnings : '');
@@ -53,5 +40,19 @@ for (const { id } of leagues) {
     failed++;
     console.error(id, 'FAILED:', e.message);
   }
+}
+
+const pretty = (value) => JSON.stringify(JSON.parse(value), null, 1) + '\n';
+for (const name of SITES) {
+  const site = (await import(`../sites/${name}/config.js`)).default;
+  const root = new URL(`../sites/${name}/public/`, import.meta.url).pathname;
+  const leagues = index.leagues.filter((l) => !site.leagues || site.leagues.includes(l.id));
+  rmSync(join(root, 'data'), { recursive: true, force: true });
+  mkdirSync(join(root, 'data'));
+  writeFileSync(join(root, 'leagues.json'), pretty(JSON.stringify({ ...index, leagues })));
+  for (const { id } of leagues) {
+    if (memory.has(`div:${id}`)) writeFileSync(join(root, 'data', `${id}.json`), pretty(memory.get(`div:${id}`)));
+  }
+  console.log(`${name}: ${leagues.length} divisions`);
 }
 if (failed) process.exitCode = 1;

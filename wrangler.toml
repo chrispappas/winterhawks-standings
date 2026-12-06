@@ -1,3 +1,5 @@
+# The Winterhawks site (winterhawks.chrispappas.dev): U15 A2 NBC only. Deploy: npm run deploy:winterhawks
+# The all-divisions site is wrangler.wpghockey.toml; both run the same code.
 name = "winterhawks-u15-a2-nbc"
 main = "worker/index.js"
 compatibility_date = "2026-12-01"
@@ -7,12 +9,16 @@ routes = [
   { pattern = "winterhawks.chrispappas.dev", custom_domain = true }
 ]
 
-# Static site: `npm run build` puts the React app in dist/. Only these paths run Worker code;
+# Only the divisions this site shows (comma-separated ids); see sites/winterhawks/config.js.
+[vars]
+LEAGUES = "u15-a2-nbc"
+
+# Static site: `npm run build:winterhawks` puts the React app in dist/winterhawks/. Only these paths run Worker code;
 # everything else is served straight from static assets.
 [assets]
-directory = "./dist"
+directory = "./dist/winterhawks"
 binding = "ASSETS"
-# Addresses like /u15-a2-nbc/winterhawks-white aren't files: serve the app (index.html) and let it read the path.
+# Addresses like /winterhawks-white aren't files: serve the app (index.html) and let it read the path.
 not_found_handling = "single-page-application"
 run_worker_first = ["/data.json", "/data/*", "/leagues.json", "/refresh"]
 

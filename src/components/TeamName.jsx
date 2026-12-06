@@ -1,11 +1,15 @@
 import { shortTeamName } from '../lib/teams.js';
 
-/** A team name that switches to its short form ("WH Blue") on narrow screens, via CSS. */
-export default function TeamName({ name }) {
+/**
+ * A team name that switches to its short form ("WH Blue") on narrow screens, via CSS.
+ * With `showLogo` (the site's `ourTeam`), it also gets the site's small logo in front.
+ */
+export default function TeamName({ name, showLogo = false }) {
   const short = shortTeamName(name);
 
   return (
-    <span className="team-name">
+    <span className={showLogo ? 'team-name ours' : 'team-name'}>
+      {showLogo && <img className="team-logo" src="/logo.png" width="14" height="18" alt="" />}
       {short === name ? (
         name
       ) : (

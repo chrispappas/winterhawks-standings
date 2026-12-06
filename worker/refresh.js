@@ -32,8 +32,12 @@ export async function runJob(job, deps) {
   return job === DIRECTORY ? refreshDirectory(deps) : refreshDivision(job, deps);
 }
 
-/** Re-reads the division lists and the schedule pages. A list or schedule that fails keeps its last good copy. */
-export async function refreshDirectory({ store, fetchPage, now = new Date() }) {
+/**
+ * Re-reads the division lists and the schedule pages. A list or schedule that fails keeps its last good copy.
+ * `only` (a list of division ids) limits the site to those divisions; empty or missing means all of them.
+ */
+export async function refreshDirectory({ store, fetchPage, now = new Date(), only = null }) {
+  const wanted = (id) => !only?.length || only.includes(id);
   const previous = await readJson(store, 'index');
   const warnings = [];
   const leagues = [];
@@ -46,7 +50,7 @@ export async function refreshDirectory({ store, fetchPage, now = new Date() }) {
     const [list, schedule] = [pages[2 * i], pages[2 * i + 1]];
     try {
       if (list.status === 'rejected') throw list.reason;
-      leagues.push(...parseDivisionList(list.value, source.group));
+      leagues.push(...parseDivisionList(list.value, source.group).filter((l) => wanted(l.id)));
     } catch (e) {
       const kept = (previous?.leagues || []).filter((l) => l.group === source.group);
       if (!kept.length) throw e; // nothing to fall back on
@@ -58,6 +62,7 @@ export async function refreshDirectory({ store, fetchPage, now = new Date() }) {
     try {
       if (schedule.status === 'rejected') throw schedule.reason;
       for (const [division, html] of Object.entries(groupScheduleRows(schedule.value))) {
+        if (!wanted(divisionId(division))) continue;
         await store.put(
           `schedule:${divisionId(division)}`,
           JSON.stringify({ updated: now.toISOString(), source: source.schedule, html }),
@@ -70,6 +75,10 @@ export async function refreshDirectory({ store, fetchPage, now = new Date() }) {
   }
 
   const unique = [...new Map(leagues.map((l) => [l.id, l])).values()];
+  for (const id of only || []) {
+    if (!unique.some((l) => l.id === id)) warnings.push(`Division "${id}" is not in Hockey Winnipeg's lists`);
+  }
+  if (!unique.length) throw new Error('No divisions to refresh; keeping the last good list');
   await store.put('index', JSON.stringify({ updated: now.toISOString(), leagues: sortLeagues(unique) }));
   return { job: DIRECTORY, leagues: unique.length, schedules: scheduled, warnings };
 }

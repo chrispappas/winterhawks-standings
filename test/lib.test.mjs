@@ -94,7 +94,7 @@ test('chooseTeam prefers the address, then the saved team, then the first team',
   assert.equal(chooseTeam(teams, { fromPath: 'nope', stored: 'Also nope' }), 'Bruins');
 });
 
-const leagues = JSON.parse(readFileSync(new URL('../public/leagues.json', import.meta.url))).leagues;
+const leagues = JSON.parse(readFileSync(new URL('../sites/wpghockey/public/leagues.json', import.meta.url))).leagues;
 
 test('addresses carry the division and team', () => {
   assert.equal(slugify('Winterhawks White'), 'winterhawks-white');
@@ -109,9 +109,25 @@ test('addresses carry the division and team', () => {
   assert.deepEqual(parsePath('/%E0%A4%A'), { league: 'e0-a4-a', team: '' }, 'bad escapes don\'t throw');
   // Every team in every seeded division gets a distinct address.
   for (const { id } of leagues) {
-    const names = JSON.parse(readFileSync(new URL(`../public/data/${id}.json`, import.meta.url))).standings.map((t) => t.team);
+    const names = JSON.parse(readFileSync(new URL(`../sites/wpghockey/public/data/${id}.json`, import.meta.url))).standings.map((t) => t.team);
     assert.equal(new Set(names.map(slugify)).size, names.length, `team addresses collide in ${id}`);
   }
+});
+
+test('one-division sites leave the division out of addresses', () => {
+  const opts = { singleLeague: 'u15-a2-nbc' };
+  assert.equal(buildPath('u15-a2-nbc', 'Winterhawks White', opts), '/winterhawks-white');
+  assert.equal(buildPath('u15-a2-nbc', '', opts), '/');
+  assert.deepEqual(parsePath('/winterhawks-white', opts), { league: 'u15-a2-nbc', team: 'winterhawks-white' });
+  assert.deepEqual(parsePath('/', opts), { league: 'u15-a2-nbc', team: '' });
+});
+
+test('chooseTeam and chooseLeague fall back to the site default before the first entry', () => {
+  const teams = teamNames(standings);
+  assert.equal(chooseTeam(teams, { fallback: 'Winterhawks White' }), 'Winterhawks White');
+  assert.equal(chooseTeam(teams, { stored: 'Kings', fallback: 'Winterhawks White' }), 'Kings');
+  assert.equal(chooseLeague(leagues, { fallback: 'u15-a2-nbc' }), 'u15-a2-nbc');
+  assert.equal(chooseLeague(leagues, { stored: 'u11-a1', fallback: 'u15-a2-nbc' }), 'u11-a1');
 });
 
 test('chooseLeague prefers the address, then saved, then the first division', () => {

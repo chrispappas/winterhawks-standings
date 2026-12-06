@@ -13,10 +13,11 @@ export function teamNames(standings) {
 
 /**
  * Which team to show: the one in the address (a slug, "winterhawks-white"), the one remembered on this device
- * (a name), then the first team in the list. Both are compared as slugs, so case and punctuation don't matter.
+ * (a name), the site's default, then the first team in the list. All are compared as slugs, so case and
+ * punctuation don't matter.
  */
-export function chooseTeam(teams, { fromPath = '', stored = '' } = {}) {
-  for (const wanted of [fromPath, stored]) {
+export function chooseTeam(teams, { fromPath = '', stored = '', fallback = '' } = {}) {
+  for (const wanted of [fromPath, stored, fallback]) {
     const match = wanted && teams.find((t) => slugify(t) === slugify(wanted));
     if (match) return match;
   }
