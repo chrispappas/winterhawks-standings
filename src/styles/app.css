@@ -54,6 +54,20 @@ h2 {
   margin-top: 8px;
 }
 
+/* Link-style button, e.g. "Show 3 more" under the upcoming games. */
+.text-button {
+  display: block;
+  margin: 6px 4px 0 auto;
+  padding: 6px 2px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 /* ---------- Header ---------- */
 
 .top {
