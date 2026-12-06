@@ -2,6 +2,23 @@
 
 A simple, phone-friendly view of the Hockey Winnipeg U15 A2 NBC standings and game results,
 with a team picker (defaults to Winterhawks White). Built with React + Vite, hosted on Cloudflare.
+Unofficial and parent-run.
+
+## What's on the site
+
+- **Team summary:** record, place ("4th place of 11 teams"), points, GP, GF, GA, last-five form and streak.
+- **Games tab:**
+  - **Upcoming:** the next game, with the rest behind "Show N more". Each game shows the opponent's record,
+    streak and GF/GA; GF/GA is hidden on very narrow phones.
+  - **Waiting on score:** games that have started but have no score posted yet.
+  - **Results:** win/loss/tie badges with scores.
+- **Standings tab:** the full table in Hockey Winnipeg's order, plus a calculated points percentage (P%).
+  - Tap a column heading to sort by it; tap # to go back to the published order.
+  - OTL appears only once some team has an overtime loss.
+  - Winterhawks White has the logo beside its name.
+  - Tap a team to see its games.
+- On phones "Winterhawks" is shortened to "WH". The chosen team is kept in the link (`#team=Kings`) and on the
+  device.
 
 ## Project layout
 
@@ -19,18 +36,22 @@ src/
     TeamPicker.jsx  TeamSummary.jsx  Tabs.jsx
     GamesView.jsx  GameList.jsx  GameRow.jsx
     StandingsTable.jsx
+    TeamName.jsx             team name with optional logo and phone short name
   hooks/
     useLeagueData.js       Loads /data.json.
     useSelectedTeam.js     Remembers the chosen team (link + this device).
   lib/                     Plain functions with tests (no React):
-    constants.js           Default team, time zone, stale-data limit, source URL.
-    format.js  games.js  teams.js
+    constants.js           Default team, our team, short names, UTC-5 offset, stale-data limit, source URL.
+    format.js              Dates and times.
+    games.js               Splits games into upcoming / waiting / results; win/loss from a team's view.
+    standings.js           Column sorting, P%, record text ("5-0-0").
+    teams.js               Team list, short names, which team to show first.
 public/                    Copied as-is: data.json (seed data), logo, icons, manifest.
 worker/
   index.js                 Cloudflare Worker: refreshes data every 3 hours, serves /data.json.
   parse.js                 Reads the Hockey Winnipeg standings/results page into JSON.
   schedule.js              Reads the schedule page and adds upcoming games.
-test/                      Tests for the helpers and the parser.
+test/                      Tests for the helpers, both parsers and the merge.
 wrangler.toml              Cloudflare config (cron schedule, KV storage, static files from dist/).
 ```
 
@@ -120,5 +141,6 @@ schedule problem shows up in `warnings`), save a new copy and update the tests.
 
 - Standings order is exactly as Hockey Winnipeg publishes it (it looks like points, then fewest goals against).
 - A game whose start time has passed but has no score shows under "Waiting on score".
-- Times are shown as published (Winnipeg time).
+- Times are shown as published (Winnipeg time). Manitoba is treated as UTC-5 all year (no daylight saving),
+  using a fixed offset in `src/lib/constants.js` rather than the device's time zone data.
 - Light mode only, by design.
