@@ -1,4 +1,9 @@
-import { DEFAULT_TEAM } from './constants.js';
+import { DEFAULT_TEAM, SHORT_NAME_RULES } from './constants.js';
+
+/** The name to show on narrow screens: "Winterhawks Blue" -> "WH Blue". Unchanged if no rule matches. */
+export function shortTeamName(name, rules = SHORT_NAME_RULES) {
+  return rules.reduce((n, { from, to }) => n.replaceAll(from, to), name);
+}
 
 /** Team names for the picker, alphabetical. */
 export function teamNames(standings) {

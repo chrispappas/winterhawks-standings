@@ -1,3 +1,5 @@
+import TeamName from './TeamName.jsx';
+
 /**
  * Full standings, in the order Hockey Winnipeg publishes them.
  * Click or press Enter/Space on a row to pick that team.
@@ -37,7 +39,9 @@ export default function StandingsTable({ standings, selectedTeam, onSelectTeam }
                 }}
               >
                 <td>{i + 1}</td>
-                <td className="team">{s.team}</td>
+                <td className="team">
+                  <TeamName name={s.team} showLogo />
+                </td>
                 <td>{s.gp}</td>
                 <td>{s.w}</td>
                 <td>{s.l}</td>

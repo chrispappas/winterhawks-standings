@@ -34,6 +34,10 @@ light, and favour maintainable code. The user deploys (`npm run deploy`) from th
 - Team selection: `#team=Name` in the URL, then the team saved in `localStorage`, then Winterhawks White, then the
   first alphabetically. Case-insensitive.
 - A game with no score whose start time has passed shows under "Waiting on score", not "Upcoming".
+- **Our team stands out** (the site is shared with other parents): `OUR_TEAM` gets the small logo in the
+  standings. Team names go through `TeamName.jsx`, which swaps in short names (`SHORT_NAME_RULES`,
+  "Winterhawks" -> "WH") at 480px and below via CSS. The team picker always shows full names.
+- Only the next upcoming game shows; the rest sit behind "Show N more" (`UPCOMING_SHOWN`).
 - Footer says "Unofficial, parent-run site" and links to the source page.
 - Template-literal text in JSX (`{`${a} · ${b}`}`) in `GameRow`, `TeamSummary` and `Footer` is deliberate: it
   kept the React port pixel-identical to the earlier single-file version.

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { formatDay, formatTime, formatUpdated, ordinal, winnipegNow } from '../src/lib/format.js';
 import { isStale, recentForm, resultFor, splitGames } from '../src/lib/games.js';
-import { chooseInitialTeam, teamNames } from '../src/lib/teams.js';
+import { chooseInitialTeam, shortTeamName, teamNames } from '../src/lib/teams.js';
 
 const { games, standings } = JSON.parse(readFileSync(new URL('../public/data.json', import.meta.url)));
 const byId = (id) => games.find((g) => g.id === id);
@@ -89,4 +89,11 @@ test('chooseInitialTeam prefers link, then saved team, then Winterhawks White', 
   assert.equal(chooseInitialTeam(teams, { hash: 'Nope', stored: 'Also nope' }), 'Winterhawks White');
   const noWhite = teams.filter((t) => t !== 'Winterhawks White');
   assert.equal(chooseInitialTeam(noWhite, {}), 'Bruins', 'falls back to the first team');
+});
+
+test('shortTeamName applies the narrow-screen rules', () => {
+  assert.equal(shortTeamName('Winterhawks White'), 'WH White');
+  assert.equal(shortTeamName('Winterhawks Blue'), 'WH Blue');
+  assert.equal(shortTeamName('Kings'), 'Kings');
+  assert.equal(shortTeamName('Canucks-DL', [{ from: 'Canucks', to: 'CNK' }]), 'CNK-DL');
 });

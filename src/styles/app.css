@@ -424,6 +424,35 @@ td.pts {
   font-weight: 700;
 }
 
+/* ---------- Team names ---------- */
+
+/* Short names ("WH Blue") replace long ones on narrow screens. NARROW_MAX_WIDTH = 480px. */
+.name-short {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .name-full {
+    display: none;
+  }
+  .name-short {
+    display: inline;
+  }
+}
+
+/* Our team in the standings: small logo in front of the name. */
+.team-name.ours {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.team-logo {
+  flex: none;
+  width: auto;
+  height: 1.35em;
+}
+
 @media (max-width: 360px) {
   th:first-child,
   td:first-child {

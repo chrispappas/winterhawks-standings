@@ -1,5 +1,6 @@
 import { formatDay, formatTime } from '../lib/format.js';
 import { resultFor } from '../lib/games.js';
+import TeamName from './TeamName.jsx';
 
 /** One game, shown from `team`'s point of view: date and start time, opponent and arena, result. */
 export default function GameRow({ game, team, awaitingScore }) {
@@ -15,7 +16,10 @@ export default function GameRow({ game, team, awaitingScore }) {
       </div>
 
       <div>
-        <div className="opponent">{`${isHome ? 'vs' : '@'} ${opponent}`}</div>
+        <div className="opponent">
+          {isHome ? 'vs ' : '@ '}
+          <TeamName name={opponent} />
+        </div>
         <div className="where">{game.arena}</div>
       </div>
 

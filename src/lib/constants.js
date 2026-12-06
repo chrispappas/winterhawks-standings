@@ -1,4 +1,11 @@
 export const DEFAULT_TEAM = 'Winterhawks White';
+
+// "Our" team: gets the small logo in the standings so it stands out.
+export const OUR_TEAM = 'Winterhawks White';
+
+// Shorter team names for narrow screens (phones). Each rule replaces `from` with `to` in a team name,
+// e.g. "Winterhawks Blue" -> "WH Blue". The breakpoint is NARROW_MAX_WIDTH in src/styles/app.css.
+export const SHORT_NAME_RULES = [{ from: 'Winterhawks', to: 'WH' }];
 // Manitoba is permanently UTC-5 (no daylight saving). A fixed offset is used instead of the
 // 'America/Winnipeg' time zone because older phones and browsers still have the old UTC-6 winter rule.
 export const UTC_OFFSET_HOURS = -5;

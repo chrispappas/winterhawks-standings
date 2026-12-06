@@ -37,7 +37,8 @@ wrangler.toml              Cloudflare config (cron schedule, KV storage, static 
 Common edits:
 
 - **Colours, corner roundness, page width:** `src/styles/theme.css`
-- **Default team, time zone, "stale data" warning time:** `src/lib/constants.js`
+- **Default team, "our team" (logo in standings), short names for phones ("WH"), how many upcoming games
+  show, "stale data" warning time:** `src/lib/constants.js`
 - **Header text:** `src/components/Header.jsx`
 
 ## How the data stays fresh
