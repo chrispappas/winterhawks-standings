@@ -559,6 +559,14 @@ footer {
   line-height: 1.5;
 }
 
+footer p {
+  margin: 0;
+}
+
+footer p + p {
+  margin-top: 6px;
+}
+
 footer a {
   color: var(--accent);
 }

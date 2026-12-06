@@ -10,6 +10,10 @@ export const SHORT_NAME_RULES = [{ from: 'Winterhawks', to: 'WH' }];
 // 'America/Winnipeg' time zone because older phones and browsers still have the old UTC-6 winter rule.
 export const UTC_OFFSET_HOURS = -5;
 export const SOURCE_URL = 'https://www.hockeywinnipeg.ca/a2-u15-nbc';
+
+// Footer credit line.
+export const AUTHOR = 'Chris Pappas';
+export const REPO_URL = 'https://github.com/chrispappas/winterhawks-standings';
 export const DATA_URL = '/data.json';
 
 // Show a warning banner if the data hasn't refreshed in this many hours.
