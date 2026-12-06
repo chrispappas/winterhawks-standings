@@ -113,9 +113,11 @@ select {
   font: inherit;
   font-size: 1.05rem;
   font-weight: 600;
-  padding: 0 12px;
+  padding: 0 36px 0 12px; /* right: 12px gap + 12px arrow + 12px before the text */
   color: var(--text);
-  background: var(--card);
+  /* Our own arrow instead of the browser's, so it sits 12px from the edge, matching the text's left inset */
+  appearance: none;
+  background: var(--card) var(--select-chevron) no-repeat right 12px center;
   border: 1px solid var(--line);
   border-radius: var(--radius-control);
 }
