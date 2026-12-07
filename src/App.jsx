@@ -3,6 +3,7 @@ import { useCallback, useEffect } from 'react';
 import Dashboard from './components/Dashboard.jsx';
 import Footer from './components/Footer.jsx';
 import Header from './components/Header.jsx';
+import Home from './components/Home.jsx';
 import LeaguePicker from './components/LeaguePicker.jsx';
 import TeamPicker from './components/TeamPicker.jsx';
 import { useJson } from './hooks/useJson.js';
@@ -16,6 +17,7 @@ import { buildPath } from './lib/route.js';
 // A site with one division has no division picker, a fixed title and addresses without the division (/kings).
 const singleLeague = site.leagues?.length === 1 ? site.leagues[0] : '';
 const routeOptions = { singleLeague };
+const homePath = site.home ? '/' : null; // sites with a home page show it at /, instead of a division
 
 function subtitleFor({ status, data }) {
   if (status === 'loading') return 'Loading…';
@@ -29,8 +31,11 @@ export default function App() {
   const index = useJson(LEAGUES_URL);
   const leagues = index.data?.leagues.filter((l) => !site.leagues || site.leagues.includes(l.id));
   const [route, navigate] = useRoute(routeOptions);
+  const onHome = Boolean(homePath) && !route.league;
   const leagueId =
-    leagues?.length && chooseLeague(leagues, { fromPath: route.league, stored: readStored('league'), fallback: site.defaultLeague });
+    !onHome &&
+    leagues?.length &&
+    chooseLeague(leagues, { fromPath: route.league, stored: readStored('league'), fallback: site.defaultLeague });
   const league = leagues?.find((l) => l.id === leagueId);
   const division = useJson(league ? leagueDataUrl(league.id) : null);
 
@@ -43,7 +48,7 @@ export default function App() {
     [navigate],
   );
   const pathFor = useCallback((team) => buildPath(leagueId, team, routeOptions), [leagueId]);
-  const title = singleLeague ? site.title : league?.name || site.title;
+  const title = singleLeague || onHome ? site.title : league?.name || site.title;
 
   // Once a division has loaded, Dashboard puts the team in the tab title instead.
   useEffect(() => {
@@ -54,9 +59,27 @@ export default function App() {
     <LeaguePicker leagues={leagues} value={leagueId} onChange={selectLeague} />
   );
 
+  if (onHome) {
+    const lastLeague = leagues?.find((l) => l.id === readStored('league'));
+    return (
+      <>
+        <Header title={title} subtitle={subtitleFor(index)} homePath={homePath} navigate={navigate} />
+        <div className="wrap">
+          <Home leagues={leagues} lastLeague={lastLeague} navigate={navigate} />
+          <Footer homePath={homePath} navigate={navigate} />
+        </div>
+      </>
+    );
+  }
+
   return (
     <>
-      <Header title={title} subtitle={subtitleFor(index.status === 'error' ? index : division)} />
+      <Header
+        title={title}
+        subtitle={subtitleFor(index.status === 'error' ? index : division)}
+        homePath={homePath}
+        navigate={navigate}
+      />
       <div className="wrap">
         {division.status === 'ready' ? (
           <Dashboard
@@ -77,7 +100,7 @@ export default function App() {
             </div>
           )
         )}
-        <Footer sourceUrl={league?.url} />
+        <Footer sourceUrl={league?.url} homePath={homePath} navigate={navigate} />
       </div>
     </>
   );

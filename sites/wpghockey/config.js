@@ -6,5 +6,6 @@ export default {
   defaultLeague: null, // first division in the list
   defaultTeam: null, // first team alphabetically
   ourTeam: null,
+  home: true, // home page at / (about the site, every division); divisions at /<id>
   crossLink: null,
 };

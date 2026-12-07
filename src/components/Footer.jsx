@@ -1,7 +1,8 @@
 import site from '@site';
+import NavLink from './NavLink.jsx';
 import { AUTHOR, REPO_URL, SOURCE_URL } from '../lib/constants.js';
 
-export default function Footer({ sourceUrl = SOURCE_URL }) {
+export default function Footer({ sourceUrl = SOURCE_URL, homePath, navigate }) {
   return (
     <footer>
       <p>
@@ -16,6 +17,14 @@ export default function Footer({ sourceUrl = SOURCE_URL }) {
       <p>
         {`Made by ${AUTHOR} with Claude · `}
         <a href={REPO_URL}>Source on GitHub</a>
+        {homePath && (
+          <>
+            {' · '}
+            <NavLink to={homePath} navigate={navigate}>
+              About this site
+            </NavLink>
+          </>
+        )}
       </p>
     </footer>
   );

@@ -5,7 +5,8 @@ Simple, phone-friendly views of Hockey Winnipeg standings and game results. One 
 - **https://winterhawks.wpghockey.ca**: U15 A2 NBC only, with Winterhawks branding; opens on Winterhawks White.
   Its footer links to the other site.
 - **https://wpghockey.ca**: every A division (U9 to U18, male and female), with a division picker
-  and no club branding.
+  and no club branding. Its home page (`/`) explains the site, where the data comes from and how it was
+  built, and links to every division.
 
 Built with React + Vite, hosted on Cloudflare. Unofficial and parent-run.
 
@@ -46,6 +47,8 @@ src/                       The app, shared by both sites:
   components/              Small pieces of the page, one job each:
     Dashboard.jsx            picks the team, holds the Games/Standings tab
     Header.jsx  Footer.jsx  StaleBanner.jsx
+    Home.jsx                 the home page at / (wpghockey only; edit its text here)
+    NavLink.jsx              link that switches pages without reloading
     LeaguePicker.jsx  TeamPicker.jsx  TeamSummary.jsx  Tabs.jsx
     GamesView.jsx  GameList.jsx  GameRow.jsx
     StandingsTable.jsx
@@ -77,7 +80,8 @@ wrangler.wpghockey.toml    The same for wpghockey.
 Common edits:
 
 - **Colours, corner roundness, page width:** `src/styles/theme.css`
-- **Site title, logo, divisions, default team, footer link:** `sites/<site>/config.js` (if you change the
+- **Home page text (about, data source, how it was built):** `src/components/Home.jsx`
+- **Site title, logo, divisions, default team, footer link, home page on/off:** `sites/<site>/config.js` (if you change the
   Winterhawks divisions, change `LEAGUES` in `wrangler.toml` to match; the tests check)
 - **Short names for phones ("WH"), how many upcoming games show, "stale data" warning time:**
   `src/lib/constants.js`

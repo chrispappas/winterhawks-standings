@@ -7,5 +7,6 @@ export default {
   defaultLeague: 'u15-a2-nbc',
   defaultTeam: 'Winterhawks White',
   ourTeam: 'Winterhawks White', // gets the small logo in the standings
+  home: false, // no home page: / opens the default team
   crossLink: { text: 'Other divisions and age groups', url: 'https://wpghockey.ca' },
 };
