@@ -1,7 +1,6 @@
 # The all-divisions site (wpghockey.ca). Deploy: npm run deploy:wpghockey
-# The Winterhawks site is wrangler.toml; both run the same code. (The Worker and queue keep the names they were
-# first created with.)
-name = "winterhawks-standings-multi"
+# The Winterhawks site is wrangler.toml; both run the same code.
+name = "wpghockey-standings"
 main = "worker/index.js"
 compatibility_date = "2026-12-01"
 
@@ -33,13 +32,13 @@ id = "643baec490d1464e9b2eebd1212cf566" # its own storage, separate from the Win
 crons = ["0 */3 * * *"]
 
 # Refresh jobs go through this queue so each one runs as its own invocation (inside the free plan's 10 ms CPU
-# limit), one at a time. Created with: npx wrangler queues create winterhawks-standings-multi-jobs
+# limit), one at a time. Created with: npx wrangler queues create wpghockey-standings-jobs
 [[queues.producers]]
 binding = "JOBS"
-queue = "winterhawks-standings-multi-jobs"
+queue = "wpghockey-standings-jobs"
 
 [[queues.consumers]]
-queue = "winterhawks-standings-multi-jobs"
+queue = "wpghockey-standings-jobs"
 max_batch_size = 1   # one job per invocation
 max_concurrency = 1  # one page request to hockeywinnipeg.ca at a time
 max_retries = 0      # a failed job waits for the next cycle

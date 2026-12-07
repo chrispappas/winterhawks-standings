@@ -5,7 +5,7 @@ const DEFAULT_LEAGUE = 'u15-a2-nbc'; // what the old /data.json address serves
 async function fetchPage(url) {
   const res = await fetch(url, {
     headers: {
-      'User-Agent': `winterhawks-standings (parent-run mirror; reads each page once every ${CYCLE_HOURS} hours)`,
+      'User-Agent': `wpghockey-standings (parent-run mirror; reads each page once every ${CYCLE_HOURS} hours)`,
       Accept: 'text/html',
     },
   });

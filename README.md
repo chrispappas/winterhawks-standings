@@ -114,7 +114,7 @@ npm run build              # builds both sites into dist/winterhawks/ and dist/w
 
 ## Deploy
 
-Code lives at https://github.com/chrispappas/winterhawks-standings.
+Code lives at https://github.com/chrispappas/wpghockey-standings.
 
 **Pushing to `main` deploys both sites.** GitHub Actions (`.github/workflows/deploy.yml`) runs the tests and
 build on every pull request and on `main`, and when `main` passes it runs `npm run deploy`
@@ -141,7 +141,7 @@ npx wrangler queues create winterhawks-u15-a2-nbc-jobs
 ```
 
 ```bash
-npx wrangler queues create winterhawks-standings-multi-jobs
+npx wrangler queues create wpghockey-standings-jobs
 ```
 
 The addresses (wpghockey.ca, winterhawks.wpghockey.ca) are created on deploy; wpghockey.ca must be a site in the

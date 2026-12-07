@@ -17,7 +17,7 @@ async function fetchPage(url) {
   const cached = cache && join(cache, `${url.split('/').filter(Boolean).pop()}.html`);
   if (cached && existsSync(cached)) return readFileSync(cached, 'utf8');
   await sleep(1000); // be polite
-  const res = await fetch(url, { headers: { 'User-Agent': 'winterhawks-standings seed script (parent-run mirror)' } });
+  const res = await fetch(url, { headers: { 'User-Agent': 'wpghockey-standings seed script (parent-run mirror)' } });
   if (!res.ok) throw new Error(`${url} returned HTTP ${res.status}`);
   const html = await res.text();
   if (cached) writeFileSync(cached, html);

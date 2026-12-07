@@ -8,7 +8,7 @@ export const SOURCE_URL = 'https://www.hockeywinnipeg.ca/'; // footer link until
 
 // Footer credit line.
 export const AUTHOR = 'Chris Pappas';
-export const REPO_URL = 'https://github.com/chrispappas/winterhawks-standings';
+export const REPO_URL = 'https://github.com/chrispappas/wpghockey-standings';
 
 // Served by the Worker (from storage), or from public/ while developing.
 export const LEAGUES_URL = '/leagues.json';

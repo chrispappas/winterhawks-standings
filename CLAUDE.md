@@ -6,7 +6,7 @@ https://www.hockeywinnipeg.ca/a-male-team-schedules. **One codebase, two sites**
 | Site | Address | Shows | Config | Worker |
 |---|---|---|---|---|
 | Winterhawks | https://winterhawks.wpghockey.ca | U15 A2 NBC only, Winterhawks branding, defaults to Winterhawks White | `sites/winterhawks/`, `wrangler.toml` | `winterhawks-u15-a2-nbc` |
-| wpghockey | https://wpghockey.ca | every A division (29: 18 male, 11 female), no club branding | `sites/wpghockey/`, `wrangler.wpghockey.toml` | `winterhawks-standings-multi` (name kept from when it was first created) |
+| wpghockey | https://wpghockey.ca | every A division (29: 18 male, 11 female), no club branding | `sites/wpghockey/`, `wrangler.wpghockey.toml` | `wpghockey-standings` |
 
 Domain moved to wpghockey.ca (user, Dec 7, 2026). The old `*.chrispappas.dev` addresses stay as extra custom
 domains in the wrangler files so old bookmarks work; remove them once nobody uses them.
@@ -167,7 +167,7 @@ hit `/refresh?key=testkey&league=<id|directory>` (runs that job now) or `league=
 - The Winterhawks logo PNGs (`sites/winterhawks/public/`) were cut from a JPG the user supplied (original not in
   the repo). They may want to confirm with the association that using it is fine. wpghockey's puck icons were
   drawn with Pillow.
-- GitHub: https://github.com/chrispappas/winterhawks-standings (public). Pushes to `main` test and deploy via
+- GitHub: https://github.com/chrispappas/wpghockey-standings (public). Pushes to `main` test and deploy via
   `.github/workflows/deploy.yml`; pull requests only test.
 
 ## Backlog (none started)
