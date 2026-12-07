@@ -2,9 +2,9 @@
 
 Simple, phone-friendly views of Hockey Winnipeg standings and game results. One codebase, two sites:
 
-- **https://winterhawks.chrispappas.dev**: U15 A2 NBC only, with Winterhawks branding; opens on Winterhawks White.
+- **https://winterhawks.wpghockey.ca**: U15 A2 NBC only, with Winterhawks branding; opens on Winterhawks White.
   Its footer links to the other site.
-- **https://wpghockey.chrispappas.dev**: every A division (U9 to U18, male and female), with a division picker
+- **https://wpghockey.ca**: every A division (U9 to U18, male and female), with a division picker
   and no club branding.
 
 Built with React + Vite, hosted on Cloudflare. Unofficial and parent-run.
@@ -23,8 +23,8 @@ Built with React + Vite, hosted on Cloudflare. Unofficial and parent-run.
   - Tap a team to see its games.
 - On phones "Winterhawks" is shortened to "WH". On the Winterhawks site, Winterhawks White has the logo beside
   its name in the standings.
-- Every team has its own address to bookmark or share: `winterhawks.chrispappas.dev/winterhawks-white`, or
-  `wpghockey.chrispappas.dev/u15-a2-nbc/winterhawks-white`. Back and Forward step through what you picked. The
+- Every team has its own address to bookmark or share: `winterhawks.wpghockey.ca/winterhawks-white`, or
+  `wpghockey.ca/u15-a2-nbc/winterhawks-white`. Back and Forward step through what you picked. The
   device also remembers the last division, and each division its last team.
 - Divisions where Hockey Winnipeg posts standings but no scores say so instead of listing unscored games.
 
@@ -144,7 +144,9 @@ npx wrangler queues create winterhawks-u15-a2-nbc-jobs
 npx wrangler queues create winterhawks-standings-multi-jobs
 ```
 
-wpghockey.chrispappas.dev is created on its first deploy (chrispappas.dev is already in the Cloudflare account).
+The addresses (wpghockey.ca, winterhawks.wpghockey.ca) are created on deploy; wpghockey.ca must be a site in the
+Cloudflare account first. The old chrispappas.dev addresses are still listed in the wrangler files so old links
+keep working.
 
 To try a Worker locally first (serves the built site and the data through the Worker, using local storage):
 
@@ -177,11 +179,11 @@ npx wrangler secret put REFRESH_KEY
 npx wrangler secret put REFRESH_KEY --config wrangler.wpghockey.toml
 ```
 
-Then open `https://winterhawks.chrispappas.dev/refresh?key=<that string>&league=u15-a2-nbc`. You should see
+Then open `https://winterhawks.wpghockey.ca/refresh?key=<that string>&league=u15-a2-nbc`. You should see
 `{"ok":true,"job":"u15-a2-nbc","teams":11,"games":55,"unplayed":21,...}` (counts change through the season).
 `league=directory` checks the division lists and schedule page instead, and `league=all` starts a full refresh
 in the background (the same as the 3-hourly one). On wpghockey, use any division, e.g.
-`https://wpghockey.chrispappas.dev/refresh?key=<key>&league=u11-a1`. If you see `ok:false`, the error says
+`https://wpghockey.ca/refresh?key=<key>&league=u11-a1`. If you see `ok:false`, the error says
 what the parser didn't like (for example, a table it couldn't find or a bot-block response).
 To watch scheduled runs: `npx wrangler tail` (add `--config wrangler.wpghockey.toml` for wpghockey). Without `REFRESH_KEY` set, `/refresh` does not exist.
 

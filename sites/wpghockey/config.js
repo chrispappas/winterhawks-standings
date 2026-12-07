@@ -1,4 +1,4 @@
-// The all-divisions site: wpghockey.chrispappas.dev. No club branding.
+// The all-divisions site: wpghockey.ca. No club branding.
 export default {
   title: 'Winnipeg hockey standings', // shown until a division loads, then the division's name
   logo: false,

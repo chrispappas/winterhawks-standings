@@ -1,12 +1,14 @@
-# The Winterhawks site (winterhawks.chrispappas.dev): U15 A2 NBC only. Deploy: npm run deploy:winterhawks
+# The Winterhawks site (winterhawks.wpghockey.ca): U15 A2 NBC only. Deploy: npm run deploy:winterhawks
 # The all-divisions site is wrangler.wpghockey.toml; both run the same code.
 name = "winterhawks-u15-a2-nbc"
 main = "worker/index.js"
 compatibility_date = "2026-12-01"
 
-# Custom domain (already set up in Cloudflare; listed here so deploys keep it).
+# Custom domains: Cloudflare creates the DNS records on deploy (wpghockey.ca is in this account). The old
+# chrispappas.dev address stays so existing bookmarks keep working; remove it once nobody uses it.
 routes = [
-  { pattern = "winterhawks.chrispappas.dev", custom_domain = true }
+  { pattern = "winterhawks.wpghockey.ca", custom_domain = true },
+  { pattern = "winterhawks.chrispappas.dev", custom_domain = true }, # old address
 ]
 
 # Only the divisions this site shows (comma-separated ids); see sites/winterhawks/config.js.

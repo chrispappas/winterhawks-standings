@@ -5,8 +5,11 @@ https://www.hockeywinnipeg.ca/a-male-team-schedules. **One codebase, two sites**
 
 | Site | Address | Shows | Config | Worker |
 |---|---|---|---|---|
-| Winterhawks | https://winterhawks.chrispappas.dev | U15 A2 NBC only, Winterhawks branding, defaults to Winterhawks White | `sites/winterhawks/`, `wrangler.toml` | `winterhawks-u15-a2-nbc` |
-| wpghockey | https://wpghockey.chrispappas.dev | every A division (29: 18 male, 11 female), no club branding | `sites/wpghockey/`, `wrangler.wpghockey.toml` | `winterhawks-standings-multi` (name kept from when it was first created) |
+| Winterhawks | https://winterhawks.wpghockey.ca | U15 A2 NBC only, Winterhawks branding, defaults to Winterhawks White | `sites/winterhawks/`, `wrangler.toml` | `winterhawks-u15-a2-nbc` |
+| wpghockey | https://wpghockey.ca | every A division (29: 18 male, 11 female), no club branding | `sites/wpghockey/`, `wrangler.wpghockey.toml` | `winterhawks-standings-multi` (name kept from when it was first created) |
+
+Domain moved to wpghockey.ca (user, Dec 7, 2026). The old `*.chrispappas.dev` addresses stay as extra custom
+domains in the wrangler files so old bookmarks work; remove them once nobody uses them.
 
 Each site has `sites/<name>/config.js` (title, logo, divisions, defaults, `ourTeam`, `crossLink`), imported in the
 app as `@site`, and `sites/<name>/public/` (logo, icons, manifest, seed data). The site is the Vite mode

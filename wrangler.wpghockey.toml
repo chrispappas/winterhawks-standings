@@ -1,15 +1,17 @@
-# The all-divisions site (wpghockey.chrispappas.dev). Deploy: npm run deploy:wpghockey
+# The all-divisions site (wpghockey.ca). Deploy: npm run deploy:wpghockey
 # The Winterhawks site is wrangler.toml; both run the same code. (The Worker and queue keep the names they were
 # first created with.)
 name = "winterhawks-standings-multi"
 main = "worker/index.js"
 compatibility_date = "2026-12-01"
 
-# Custom domain: Cloudflare creates the DNS record on deploy (chrispappas.dev is in this account). The
+# Custom domains: Cloudflare creates the DNS records on deploy (wpghockey.ca is in this account). The old
+# chrispappas.dev address stays so existing bookmarks keep working; remove it once nobody uses it. The
 # workers.dev address keeps working too.
 workers_dev = true
 routes = [
-  { pattern = "wpghockey.chrispappas.dev", custom_domain = true }
+  { pattern = "wpghockey.ca", custom_domain = true },
+  { pattern = "wpghockey.chrispappas.dev", custom_domain = true }, # old address
 ]
 
 # Static site: `npm run build:wpghockey` puts the React app in dist/wpghockey/. Only these paths run Worker code;
