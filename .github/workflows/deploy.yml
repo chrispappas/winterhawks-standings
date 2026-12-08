@@ -83,7 +83,9 @@ jobs:
         run: |
           preview() {
             npx wrangler preview "$@" --name "$NAME" --json > preview.out || { cat preview.out >&2; exit 1; }
-            sed -n '/^{/,$p' preview.out | jq -er '.preview.urls[0]' || { cat preview.out >&2; exit 1; }
+            # No address means preview_urls is off for that Worker (it takes effect at its next deploy from main).
+            sed -n '/^{/,$p' preview.out | jq -er '.preview.urls[0] // "no preview address yet (preview_urls applies after the next deploy)"' \
+              || { cat preview.out >&2; exit 1; }
           }
           winterhawks=$(preview) # a failed assignment stops the step (bash -e)
           wpghockey=$(preview --config wrangler.wpghockey.toml)
