@@ -30,7 +30,11 @@ export default function ShareButton() {
       await navigator.clipboard.writeText(url);
       setCopied(true);
     } catch {
-      window.prompt('Copy this link:', url);
+      try {
+        window.prompt('Copy this link:', url);
+      } catch {
+        // Some in-app browsers block prompts too; nothing more to try.
+      }
     }
   }
 
@@ -56,8 +60,10 @@ export default function ShareButton() {
       >
         <path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2" />
       </svg>
+      {/* Both labels are always laid out (one invisible), so the button keeps the wider one's width. */}
       <span className="card-action-label" aria-live="polite">
-        {copied ? 'Copied' : 'Share'}
+        <span className={copied ? 'label-off' : undefined}>Share</span>
+        <span className={copied ? undefined : 'label-off'}>Copied</span>
       </span>
     </button>
   );

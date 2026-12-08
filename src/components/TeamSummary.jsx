@@ -32,8 +32,10 @@ export default function TeamSummary({ standing, rank, total, form, isFavourite, 
             onClick={onToggleFavourite}
           >
             <LeafIcon size={24} />
+            {/* Both labels are always laid out (one invisible), so the button keeps the wider one's width. */}
             <span className="card-action-label" aria-hidden="true">
-              {isFavourite ? 'Fav' : 'Add fav'}
+              <span className={isFavourite ? undefined : 'label-off'}>Fav</span>
+              <span className={isFavourite ? 'label-off' : undefined}>Add fav</span>
             </span>
           </button>
         </div>
