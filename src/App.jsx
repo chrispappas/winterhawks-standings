@@ -6,6 +6,7 @@ import Footer from './components/Footer.jsx';
 import Header from './components/Header.jsx';
 import Home from './components/Home.jsx';
 import LeaguePicker from './components/LeaguePicker.jsx';
+import NewAddressNotice from './components/NewAddressNotice.jsx';
 import TeamPicker from './components/TeamPicker.jsx';
 import { useFavourites } from './hooks/useFavourites.js';
 import { useJson } from './hooks/useJson.js';
@@ -77,6 +78,7 @@ export default function App() {
     const lastLeague = leagues?.find((l) => l.id === readStored('league'));
     return (
       <>
+        <NewAddressNotice />
         <Header title={title} subtitle={subtitleFor(index)} homePath={homePath} navigate={navigate} />
         <div className="wrap">
           {favouriteLinks}
@@ -89,6 +91,7 @@ export default function App() {
 
   return (
     <>
+      <NewAddressNotice />
       <Header
         title={title}
         subtitle={subtitleFor(index.status === 'error' ? index : division)}

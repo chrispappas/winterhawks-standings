@@ -79,6 +79,19 @@ h2 {
   cursor: pointer;
 }
 
+/* ---------- New address notice (temporary, above the header) ---------- */
+.new-address-notice {
+  background: var(--notice-bg);
+  color: var(--notice-text);
+  padding: 6px var(--gutter);
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+.new-address-notice a {
+  color: inherit;
+}
+
 /* ---------- Header ---------- */
 
 .top {

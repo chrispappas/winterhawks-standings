@@ -1,11 +1,11 @@
-// Checks each site's config against its seed data and Worker config, so the two sites can't drift apart.
+// Checks each site's config against its seed data and Worker config, so they can't drift apart.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { SITES } from '../sites/index.js';
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
-const WRANGLER = { winterhawks: '../wrangler.toml', wpghockey: '../wrangler.wpghockey.toml' };
+const WRANGLER = { wpghockey: '../wrangler.toml' };
 
 for (const name of SITES) {
   test(`${name}: config, seed data and Worker config agree`, async () => {

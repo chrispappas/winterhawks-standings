@@ -1,21 +1,16 @@
 {
-  "name": "u15-a2-nbc",
+  "name": "wpghockey-standings",
   "private": true,
   "type": "module",
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
   },
   "scripts": {
-    "dev": "vite --mode winterhawks",
-    "dev:wpghockey": "vite --mode wpghockey",
-    "build": "npm run build:winterhawks && npm run build:wpghockey",
-    "build:winterhawks": "vite build --mode winterhawks",
-    "build:wpghockey": "vite build --mode wpghockey",
+    "dev": "vite --mode wpghockey",
+    "build": "vite build --mode wpghockey",
     "test": "node --test \"test/*.test.mjs\"",
     "seed": "node scripts/seed.mjs",
-    "deploy": "npm run deploy:winterhawks && npm run deploy:wpghockey",
-    "deploy:winterhawks": "vite build --mode winterhawks && wrangler deploy",
-    "deploy:wpghockey": "vite build --mode wpghockey && wrangler deploy --config wrangler.wpghockey.toml"
+    "deploy": "vite build --mode wpghockey && wrangler deploy"
   },
   "dependencies": {
     "react": "^19.0.0",
