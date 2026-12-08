@@ -4,7 +4,7 @@ Simple, phone-friendly views of Hockey Winnipeg standings and game results at **
 division (U9 to U18, male and female), with a division picker. Its home page (`/`) explains the site, where the
 data comes from and how it was built, and links to every division.
 
-The old addresses forward here with Cloudflare Redirect Rules (see [Old addresses](#old-addresses)). There used
+The old addresses forward here with Cloudflare Redirect Rules (see [Old addresses and other subdomains](#old-addresses-and-other-subdomains)). There used
 to be a separate Winterhawks site (winterhawks.wpghockey.ca, U15 A2 NBC only); it was retired in Dec 2026 and
 now forwards to `wpghockey.ca/u15-a2-nbc/winterhawks-white`.
 
@@ -180,7 +180,7 @@ npx wrangler dev
 
 ```bash
 npx wrangler login
-npx wrangler kv namespace create DATA
+npx wrangler kv namespace create wpghockey-standings
 ```
 
 Copy the `id` that last command prints into `wrangler.toml` (`[[kv_namespaces]]` and `[[previews.kv_namespaces]]`),
@@ -205,7 +205,7 @@ The parsers are tested against saved copies of the real pages (`test/live-page.h
 `test/schedule-page.html`). If a site changes and refreshes start failing (`/refresh` shows the error, and a
 schedule problem shows up in `warnings`), save a new copy and update the tests.
 
-## Old addresses
+## Old addresses and other subdomains
 
 These forward to wpghockey.ca with Cloudflare **Redirect Rules**, set up by hand in the dashboard (not in this
 repo; the Worker doesn't know about them):
@@ -215,9 +215,14 @@ repo; the Worker doesn't know about them):
 | `wpghockey.chrispappas.dev/<anything>` | `wpghockey.ca/<same path>` (query string kept), 301 |
 | `winterhawks.chrispappas.dev` (any path) | `wpghockey.ca/u15-a2-nbc/winterhawks-white`, 301 |
 | `winterhawks.wpghockey.ca` (any path) | `wpghockey.ca/u15-a2-nbc/winterhawks-white`, 302 |
+| any other `<name>.wpghockey.ca` (`app.`, `www.`, …) | `wpghockey.ca/` (the home page), 301 |
 
 winterhawks.wpghockey.ca uses 302 (temporary) so browsers don't remember it for good, in case it ever points
 somewhere else. Once nobody uses the chrispappas.dev addresses, delete those rules and DNS records.
+
+Other subdomains go to the home page rather than keeping the path: those requests are mostly bots probing for
+things like `/wp-login.php`. Cloudflare's free certificate covers only one level (`app.wpghockey.ca`), so
+something like `a.b.wpghockey.ca` still shows a certificate error before it can redirect.
 
 ### Setting them up
 
@@ -242,7 +247,9 @@ Worker owns the name (as a custom domain) Cloudflare manages that record, so fre
 3. **Add placeholder DNS records** (dashboard > the zone > DNS > Records > Add record): type `AAAA`, content
    `100::`, Proxy status **on** (orange cloud).
    - In the **chrispappas.dev** zone: name `wpghockey`, and again with name `winterhawks`.
-   - In the **wpghockey.ca** zone: name `winterhawks`.
+   - In the **wpghockey.ca** zone: name `winterhawks`, and again with name `*` (a wildcard: every name without
+     a record of its own). Names with their own record, like the bare domain, aren't affected by it. Email records
+     (MX and so on), if ever needed, are added as usual.
 4. **Add the rules** (dashboard > the zone > Rules > Overview > Create rule > Redirect Rule; the free plan allows
    10 per zone):
    - **chrispappas.dev**, rule "Old wpghockey address": Custom filter expression, *Hostname* *equals*
@@ -254,6 +261,10 @@ Worker owns the name (as a custom domain) Cloudflare manages that record, so fre
    - **wpghockey.ca**, rule "Winterhawks shortcut": *Hostname* *equals* `winterhawks.wpghockey.ca`. Then: Type
      **Static**, URL `https://wpghockey.ca/u15-a2-nbc/winterhawks-white`, status code **302**, Preserve query
      string unticked.
+   - **wpghockey.ca**, rule "Other subdomains to wpghockey.ca": Custom filter expression, click **Edit
+     expression** and paste
+     `(http.host ne "wpghockey.ca" and http.host ne "winterhawks.wpghockey.ca")`. Then: Type **Static**, URL
+     `https://wpghockey.ca/`, status code **301**, Preserve query string unticked.
 5. **Check** (each should print a `location:` line pointing at wpghockey.ca):
 
    ```bash
@@ -266,6 +277,10 @@ Worker owns the name (as a custom domain) Cloudflare manages that record, so fre
 
    ```bash
    curl -sI https://winterhawks.wpghockey.ca/kings | grep -i -E '^(HTTP|location)'
+   ```
+
+   ```bash
+   curl -sI https://app.wpghockey.ca/ | grep -i -E '^(HTTP|location)'
    ```
 
 ## Notes
