@@ -109,7 +109,8 @@ h2 {
 }
 
 /* Size comes from the site config (width and height on the img) */
-.logo {
+.logo,
+.logo-link {
   display: block;
   flex: none;
 }

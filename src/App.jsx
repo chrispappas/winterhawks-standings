@@ -26,8 +26,8 @@ function subtitleFor({ status, data }) {
   if (status === 'loading') return 'Loading…';
   if (status === 'error') return 'Couldn’t load the latest data. Try again in a minute.';
   if (!data.updated) return data.division;
-  // Non-breaking spaces keep "on Dec 6 at 10:48am" together when the line wraps on a phone.
-  return `Updated from hockeywinnipeg.ca ${`on ${formatUpdated(data.updated)}`.replaceAll(' ', ' ')}`;
+  // Non-breaking spaces keep "Dec 6 10:48am" together when the line wraps on a phone.
+  return `Updated ${formatUpdated(data.updated).replaceAll(' ', '\u00a0')} from hockeywinnipeg.ca`;
 }
 
 export default function App() {

@@ -26,9 +26,9 @@ test('formatTime uses a 12-hour clock', () => {
 
 test('formatUpdated shows Winnipeg time', () => {
   // Manitoba is UTC-5 all year.
-  assert.equal(formatUpdated('2026-12-06T16:48:30Z'), 'Dec 6 at 11:48am');
-  assert.equal(formatUpdated('2026-07-01T17:05:00Z'), 'Jul 1 at 12:05pm');
-  assert.equal(formatUpdated('2026-12-07T03:30:00Z'), 'Dec 6 at 10:30pm'); // crosses midnight
+  assert.equal(formatUpdated('2026-12-06T16:48:30Z'), 'Dec 6 11:48am');
+  assert.equal(formatUpdated('2026-07-01T17:05:00Z'), 'Jul 1 12:05pm');
+  assert.equal(formatUpdated('2026-12-07T03:30:00Z'), 'Dec 6 10:30pm'); // crosses midnight
 });
 
 test('formatDay gives weekday and short date', () => {
