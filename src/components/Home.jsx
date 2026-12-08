@@ -2,6 +2,7 @@ import { AUTHOR, REPO_URL, SOURCE_URL } from '../lib/constants.js';
 import { groupLeagues } from '../lib/leagues.js';
 import { buildPath } from '../lib/route.js';
 import NavLink from './NavLink.jsx';
+import SocialLinks from './SocialLinks.jsx';
 
 const SCHEDULE_URL = 'https://www.hockeywinnipeg.ca/a-male-team-schedules';
 
@@ -91,6 +92,7 @@ export default function Home({ leagues, lastLeague, navigate }) {
           I hope everyone has a great time this season, no matter where you end up in the standings. If the kids are
           having fun then they are winning already. Goals scored and big saves are always fun too though!!
         </p>
+        <SocialLinks />
       </section>
 
       <h2>How it was built</h2>
