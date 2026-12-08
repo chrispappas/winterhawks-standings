@@ -16,7 +16,7 @@ import TeamSummary from './TeamSummary.jsx';
  * Everything below the header, once a division's data has loaded. `leaguePicker` (if any) sits beside the
  * team picker. The team comes from the address, else the one remembered for this division, else the site's
  * default, else the first. `pathFor(team)` is that team's address. `favourites` are the favourite teams; the
- * summary card's star calls `onToggleFavourite(leagueId, team)`.
+ * summary card's leaf button calls `onToggleFavourite(leagueId, team)`.
  */
 export default function Dashboard({
   league,

@@ -19,7 +19,7 @@ for (const name of SITES) {
       const teams = JSON.parse(read(`../sites/${name}/public/data/${site.defaultLeague}.json`)).standings.map((t) => t.team);
       assert.ok(teams.includes(site.defaultTeam), 'default team is in the default division');
     }
-    if (site.logo) assert.ok(existsSync(new URL(`../sites/${name}/public/logo.png`, import.meta.url)), 'logo.png present');
+    if (site.logo) assert.ok(existsSync(new URL(`../sites/${name}/public${site.logo.src}`, import.meta.url)), `${site.logo.src} present`);
 
     const wrangler = read(WRANGLER[name]);
     assert.ok(wrangler.includes(`directory = "./dist/${name}"`), 'Worker serves this site\'s build');

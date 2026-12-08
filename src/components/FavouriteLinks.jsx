@@ -1,13 +1,13 @@
 import { slugify } from '../lib/route.js';
 import NavLink from './NavLink.jsx';
-import StarIcon from './StarIcon.jsx';
+import LeafIcon from './LeafIcon.jsx';
 import TeamName from './TeamName.jsx';
 
 /**
  * A row of links to the favourite teams, above the pickers, for parents with kids on more than one team.
  * `pathFor(league, team)` is a team's address. The division name is left out on a one-division site
  * (`showLeague` false). The team on screen (`current`) is marked rather than hidden, so links don't move.
- * With no favourites yet, `showHint` puts a line there pointing to the star button instead.
+ * With no favourites yet, `showHint` puts a line there pointing to the leaf button instead.
  */
 export default function FavouriteLinks({ favourites, leagues, current, pathFor, navigate, showLeague, showHint }) {
   const shown = favourites
@@ -16,7 +16,7 @@ export default function FavouriteLinks({ favourites, leagues, current, pathFor, 
   if (!shown.length) {
     return showHint ? (
       <p className="favourites-hint">
-        Tap <StarIcon filled={false} size={13} /> <b>Add fav</b> below to keep a quick link to this team here.
+        Tap <LeafIcon size={16} /> <b>Add fav</b> below to keep a quick link to this team here.
       </p>
     ) : null;
   }
@@ -33,7 +33,7 @@ export default function FavouriteLinks({ favourites, leagues, current, pathFor, 
             navigate={navigate}
             current={isCurrent}
           >
-            <StarIcon size={14} />
+            <LeafIcon size={16} />
             <TeamName name={fav.team} />
             {showLeague && <span className="favourite-league">{fav.leagueName}</span>}
           </NavLink>

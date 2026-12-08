@@ -6,7 +6,9 @@ export default function Header({ title, subtitle, homePath, navigate }) {
   return (
     <header className="top">
       <div className="top-inner">
-        {site.logo && <img className="logo" src="/logo.png" width="50" height="64" alt={site.logo} decoding="async" />}
+        {site.logo && (
+          <img className="logo" src={site.logo.src} width={site.logo.width} height={site.logo.height} alt={site.logo.alt} decoding="async" />
+        )}
         <div>
           <h1>
             {homePath ? (
