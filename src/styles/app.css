@@ -303,7 +303,6 @@ select:disabled {
 .card-action-label {
   white-space: nowrap; /* "Add fav" on two lines made the row jump when it changed to "Fav" */
   font-size: 0.68rem;
-  line-height: 1.1; /* tight, so the label sits close under its icon */
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
