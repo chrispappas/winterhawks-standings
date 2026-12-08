@@ -67,11 +67,6 @@ export default function Home({ leagues, lastLeague, navigate }) {
           forever, so please update your bookmarks and any home-screen shortcut.
         </p>
         <p>
-          The Winterhawks site is now part of this one: Winterhawks White is at{' '}
-          <a href="/u15-a2-nbc/winterhawks-white">wpghockey.ca/u15-a2-nbc/winterhawks-white</a>, and
-          winterhawks.wpghockey.ca takes you there too.
-        </p>
-        <p>
           Your favourite teams and last-viewed teams are saved separately for each address, so if you had
           favourites on an old address, add them again here with the maple leaf button.
         </p>
