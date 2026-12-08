@@ -4,7 +4,6 @@ import { buildPath } from '../lib/route.js';
 import NavLink from './NavLink.jsx';
 
 const SCHEDULE_URL = 'https://www.hockeywinnipeg.ca/a-male-team-schedules';
-const WINTERHAWKS_URL = 'https://winterhawks.wpghockey.ca';
 
 /**
  * The home page at / (sites with `home: true`): what the site is, where the data comes from, who made it, and
@@ -82,10 +81,15 @@ export default function Home({ leagues, lastLeague, navigate }) {
       <h2>About me</h2>
       <section className="card prose">
         <p>
-          I’m {AUTHOR}, a hockey parent in Winnipeg. My kid plays U15 A2 for the Winterhawks, and I wanted a faster
-          way to check scores and standings from my phone. It started as a page for our team’s division (
-          <a href={WINTERHAWKS_URL}>winterhawks.wpghockey.ca</a>) and grew to cover every A division, so other
-          families could use it too.
+          Made by {AUTHOR}, a proud Charleswood Winterhawks dad and assistant coach. I needed a better way to see our
+          upcoming schedule and how our opponents are playing, so we can help the kids and coaches plan for the game
+          ahead. I started out building a schedule viewer for my kid’s team and then realized that we could just show
+          all teams in all leagues pretty easily. The feedback I’ve received has been amazing and I’m very glad to
+          have built something that everybody can use and enjoy.
+        </p>
+        <p>
+          I hope everyone has a great time this season, no matter where you end up in the standings. If the kids are
+          having fun then they are winning already. Goals scored and big saves are always fun too though!!
         </p>
       </section>
 

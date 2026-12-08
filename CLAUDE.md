@@ -56,7 +56,7 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
   describes the site, the data source, the user and how it was built with Claude, and links every division
   (grouped by age) plus "Back to <last division>" if one is remembered. `/` no longer jumps to a division
   there; the header title and a footer "About this site" link go home. Winterhawks has `home: false` and is
-  unchanged (`/` opens Winterhawks White). The "About me" text was drafted by Claude: the user may reword it.
+  unchanged (`/` opens Winterhawks White). The "About me" text is the user's own words (Dec 7, 2026): don't reword it.
 - **The address is the selection** (`src/lib/route.js`, `useRoute`): `/<division id>/<team slug>` on wpghockey
   (`/u15-a2-nbc/winterhawks-white`), just `/<team slug>` on a one-division site like Winterhawks
   (`/winterhawks-white`; no division picker there). Division ids and team slugs use the same rule ("U15 A2 -
