@@ -2,7 +2,7 @@ import site from '@site';
 import { useEffect, useMemo, useState } from 'react';
 import { readStored, store } from '../hooks/storage.js';
 import { winnipegNow } from '../lib/format.js';
-import { isFavorite } from '../lib/favorites.js';
+import { isFavourite } from '../lib/favourites.js';
 import { isStale, recentForm, scoresPublished } from '../lib/games.js';
 import { chooseTeam, teamNames } from '../lib/teams.js';
 import GamesView from './GamesView.jsx';
@@ -15,8 +15,8 @@ import TeamSummary from './TeamSummary.jsx';
 /**
  * Everything below the header, once a division's data has loaded. `leaguePicker` (if any) sits beside the
  * team picker. The team comes from the address, else the one remembered for this division, else the site's
- * default, else the first. `pathFor(team)` is that team's address. `favorites` are the starred teams; the
- * summary card's star calls `onToggleFavorite(leagueId, team)`.
+ * default, else the first. `pathFor(team)` is that team's address. `favourites` are the favourite teams; the
+ * summary card's star calls `onToggleFavourite(leagueId, team)`.
  */
 export default function Dashboard({
   league,
@@ -26,8 +26,8 @@ export default function Dashboard({
   pathFor,
   navigate,
   leaguePicker,
-  favorites,
-  onToggleFavorite,
+  favourites,
+  onToggleFavourite,
 }) {
   const teams = useMemo(() => teamNames(data.standings), [data.standings]);
   const storageKey = `team:${league.id}`;
@@ -67,8 +67,8 @@ export default function Dashboard({
           rank={rankIndex + 1}
           total={data.standings.length}
           form={recentForm(data.games, team)}
-          starred={isFavorite(favorites, { league: league.id, team })}
-          onToggleStar={() => onToggleFavorite(league.id, team)}
+          isFavourite={isFavourite(favourites, { league: league.id, team })}
+          onToggleFavourite={() => onToggleFavourite(league.id, team)}
         />
       )}
       <Tabs value={tab} onChange={setTab} />

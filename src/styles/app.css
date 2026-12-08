@@ -105,9 +105,9 @@ h2 {
   margin: 3px 0 0;
 }
 
-/* ---------- Starred teams (links above the pickers) ---------- */
+/* ---------- Favourite teams (links above the pickers) ---------- */
 
-.favorites {
+.favourites {
   display: flex;
   flex-wrap: wrap;
   column-gap: 16px;
@@ -115,43 +115,54 @@ h2 {
 }
 
 /* Plain red text links; the min-height keeps them easy to tap. */
-.favorite {
+.favourite {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   max-width: 100%;
   min-height: 32px;
-  color: var(--favorite-link);
+  color: var(--favourite-link);
   font-size: 0.92rem;
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
 }
 
-.favorite:hover {
+.favourite:hover {
   text-decoration: underline;
 }
 
-.favorite .star-icon {
+.favourite .star-icon {
   flex: none;
 }
 
-.favorite-league {
+.favourite-league {
   overflow: hidden;
   text-overflow: ellipsis;
   font-weight: 400;
 }
 
-/* The team on screen: plain text colour, so it reads as "you are here". The star stays red. */
-.favorite.current {
-  color: var(--text);
+/* The team on screen: bold, so it reads as "you are here". */
+.favourite.current {
+  font-weight: 700;
 }
 
-.favorite.current .star-icon {
-  color: var(--favorite-link);
+.favourites-hint {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 4px;
+  min-height: 32px;
+  margin: -4px 2px 6px;
+  color: var(--muted);
+  font-size: 0.85rem;
 }
 
-.favorite:focus-visible {
+.favourites-hint .star-icon {
+  color: var(--favourite-link);
+}
+
+.favourite:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -213,40 +224,46 @@ select:disabled {
 
 .record {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
+  align-items: center;
+  gap: 10px;
 }
 
 .record-value {
   font-size: 2rem;
   font-weight: 700;
   letter-spacing: 0.5px;
+  white-space: nowrap; /* "5-0-0" never splits; the place text wraps instead */
 }
 
 .rank {
   color: var(--muted);
   font-size: 0.95rem;
-  margin-left: auto;
 }
 
-/* Star / unstar the team, top right of the summary card. */
+/* Favourite (star) the team: right side of the summary card, star over a small label. */
 .star-button {
-  align-self: center;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  margin: -6px -6px -6px 0;
-  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  margin: -6px -6px -6px auto;
+  padding: 4px 6px;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--radius-small);
   background: none;
   color: var(--muted);
+  font: inherit;
   cursor: pointer;
 }
 
-.star-button.starred {
+.star-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.star-button.on {
   color: var(--star);
 }
 

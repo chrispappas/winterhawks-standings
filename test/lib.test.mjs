@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { isFavorite, parseFavorites, toggleFavorite } from '../src/lib/favorites.js';
+import { isFavourite, parseFavourites, toggleFavourite } from '../src/lib/favourites.js';
 import { formatDay, formatTime, formatUpdated, ordinal, winnipegNow } from '../src/lib/format.js';
 import { isStale, recentForm, resultFor, scoresPublished, splitGames } from '../src/lib/games.js';
 import { chooseLeague, groupLeagues } from '../src/lib/leagues.js';
@@ -206,22 +206,22 @@ test('formatRecord: W-L-T, with OTL only when non-zero', async () => {
   assert.equal(formatRecord({ w: 3, l: 3, t: 1, otl: 2 }), '3-3-1-2');
 });
 
-test('parseFavorites ignores missing or broken data', () => {
-  assert.deepEqual(parseFavorites(''), []);
-  assert.deepEqual(parseFavorites('not json'), []);
-  assert.deepEqual(parseFavorites('{"league":"u11-a1"}'), []);
-  assert.deepEqual(parseFavorites('[{"league":"u11-a1","team":"Kings","extra":1},{"league":"u11-a1"},null,{"league":"","team":"X"}]'), [
+test('parseFavourites ignores missing or broken data', () => {
+  assert.deepEqual(parseFavourites(''), []);
+  assert.deepEqual(parseFavourites('not json'), []);
+  assert.deepEqual(parseFavourites('{"league":"u11-a1"}'), []);
+  assert.deepEqual(parseFavourites('[{"league":"u11-a1","team":"Kings","extra":1},{"league":"u11-a1"},null,{"league":"","team":"X"}]'), [
     { league: 'u11-a1', team: 'Kings' },
   ]);
 });
 
-test('toggleFavorite adds at the end and removes by slug', () => {
+test('toggleFavourite adds at the end and removes by slug', () => {
   const kings = { league: 'u11-a1', team: 'Kings' };
   const white = { league: 'u15-a2-nbc', team: 'Winterhawks White' };
-  let list = toggleFavorite([], kings);
-  list = toggleFavorite(list, white);
+  let list = toggleFavourite([], kings);
+  list = toggleFavourite(list, white);
   assert.deepEqual(list, [kings, white]);
-  assert.ok(isFavorite(list, { league: 'u15-a2-nbc', team: 'winterhawks-white' }));
-  assert.ok(!isFavorite(list, { league: 'u15-a2', team: 'Winterhawks White' })); // same name, other division
-  assert.deepEqual(toggleFavorite(list, { league: 'u11-a1', team: 'KINGS' }), [white]);
+  assert.ok(isFavourite(list, { league: 'u15-a2-nbc', team: 'winterhawks-white' }));
+  assert.ok(!isFavourite(list, { league: 'u15-a2', team: 'Winterhawks White' })); // same name, other division
+  assert.deepEqual(toggleFavourite(list, { league: 'u11-a1', team: 'KINGS' }), [white]);
 });

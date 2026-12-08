@@ -2,8 +2,8 @@ import { FORM_GAMES } from '../lib/constants.js';
 import { ordinal } from '../lib/format.js';
 import StarIcon from './StarIcon.jsx';
 
-/** The big record card: W-L-T, rank, points / games / goals, recent form, and a star to save the team. */
-export default function TeamSummary({ standing, rank, total, form, starred, onToggleStar }) {
+/** The big record card: W-L-T, rank, points / games / goals, recent form, and a star to make the team a favourite. */
+export default function TeamSummary({ standing, rank, total, form, isFavourite, onToggleFavourite }) {
   const record = `${standing.w}-${standing.l}-${standing.t}${standing.otl ? '-' + standing.otl : ''}`;
   const stats = [
     ['Pts', standing.pts],
@@ -19,13 +19,16 @@ export default function TeamSummary({ standing, rank, total, form, starred, onTo
         <span className="rank">{`${ordinal(rank)} place of ${total} teams`}</span>
         <button
           type="button"
-          className={starred ? 'star-button starred' : 'star-button'}
-          aria-pressed={starred}
-          aria-label={starred ? `Unstar ${standing.team}` : `Star ${standing.team}`}
-          title={starred ? 'Starred: tap to remove from the links at the top' : 'Star this team for a quick link at the top'}
-          onClick={onToggleStar}
+          className={isFavourite ? 'star-button on' : 'star-button'}
+          aria-pressed={isFavourite}
+          aria-label="Favourite"
+          title={isFavourite ? 'Remove from your favourites at the top' : 'Add a quick link to this team at the top'}
+          onClick={onToggleFavourite}
         >
-          <StarIcon filled={starred} size={22} />
+          <StarIcon filled={isFavourite} size={20} />
+          <span className="star-label" aria-hidden="true">
+            {isFavourite ? 'Fav' : 'Add fav'}
+          </span>
         </button>
       </div>
 
