@@ -1,12 +1,12 @@
-# Winterhawks and Winnipeg hockey standings sites
+# Winnipeg hockey standings (wpghockey.ca)
 
-Simple, phone-friendly views of Hockey Winnipeg standings and game results. One codebase, two sites:
+Simple, phone-friendly views of Hockey Winnipeg standings and game results at **https://wpghockey.ca**: every A
+division (U9 to U18, male and female), with a division picker. Its home page (`/`) explains the site, where the
+data comes from and how it was built, and links to every division.
 
-- **https://winterhawks.wpghockey.ca**: U15 A2 NBC only, with Winterhawks branding; opens on Winterhawks White.
-  Its footer links to the other site.
-- **https://wpghockey.ca**: every A division (U9 to U18, male and female), with a division picker
-  and no club branding. Its home page (`/`) explains the site, where the data comes from and how it was
-  built, and links to every division.
+The old addresses forward here with Cloudflare Redirect Rules (see [Old addresses](#old-addresses)). There used
+to be a separate Winterhawks site (winterhawks.wpghockey.ca, U15 A2 NBC only); it was retired in Dec 2026 and
+now forwards to `wpghockey.ca/u15-a2-nbc/winterhawks-white`.
 
 Built with React + Vite, hosted on Cloudflare. Unofficial and parent-run.
 
@@ -22,32 +22,31 @@ Built with React + Vite, hosted on Cloudflare. Unofficial and parent-run.
   - Tap a column heading to sort by it; tap # to go back to the published order.
   - OTL appears only once some team has an overtime loss.
   - Tap a team to see its games.
-- On phones "Winterhawks" is shortened to "WH". On the Winterhawks site, Winterhawks White has the logo beside
-  its name in the standings.
-- Every team has its own address to bookmark or share: `winterhawks.wpghockey.ca/winterhawks-white`, or
-  `wpghockey.ca/u15-a2-nbc/winterhawks-white`. Back and Forward step through what you picked.
+- On phones "Winterhawks" is shortened to "WH".
+- Every team has its own address to bookmark or share, like `wpghockey.ca/u15-a2-nbc/winterhawks-white`. Back and Forward step through what you picked.
 - **Favourite teams** (for families with kids on more than one team): tap the maple leaf ("Add fav") on the
   team summary to keep a quick link to that team. Favourites appear as red links with a leaf above the pickers,
-  and at the top of the home page on wpghockey, in the order you added them; the team on screen is bold. Tap the
+  and at the top of the home page, in the order you added them; the team on screen is bold. Tap the
   leaf again ("Fav") to remove it. With no favourites yet, team pages show a one-line hint instead.
 - **Picks up where you left off:** the phone remembers the last division you viewed, and the last team in each
-  division, however you got there. On wpghockey the home page offers "Back to <division>", and its division
+  division, however you got there. The home page offers "Back to <division>", and its division
   links (and an address with just the division, like `wpghockey.ca/u15-a2-nbc`) open the last team you viewed
-  there. On the Winterhawks site, opening the site goes back to the last team you viewed.
+  there.
 - Favourites and last-viewed teams are kept only on that phone or browser (nothing is sent anywhere), so they
-  don't follow you to another device.
+  don't follow you to another device (or from an old address to the new one).
+- **New address notice** (temporary, Dec 2026): a one-line strip above the header, "New Address: wpghockey.ca
+  (learn more)", linking to the "New Address" section of the home page (`/#new-address`). To remove it, delete
+  `src/components/NewAddressNotice.jsx`, its two uses in `App.jsx` and `.new-address-notice` in `app.css`.
 - Divisions where Hockey Winnipeg posts standings but no scores say so instead of listing unscored games.
 
 ## Project layout
 
 ```
 index.html                 Page shell (title, icons). Vite builds the app into it.
-sites/                     What differs between the two sites:
-  winterhawks/config.js      title, logo, divisions shown, default team, footer link
-  winterhawks/public/        logo, icons, manifest, seed data (copied into that site's build)
-  wpghockey/config.js        the same for the all-divisions site
-  wpghockey/public/
-src/                       The app, shared by both sites:
+sites/                     Site settings (just wpghockey now; the setup allows more than one):
+  wpghockey/config.js        title, logo, divisions shown, default team, footer link, home page on/off
+  wpghockey/public/          logo, icons, manifest, seed data (copied into the build)
+src/                       The app:
   main.jsx                 Starts React and loads the two stylesheets.
   App.jsx                  Header + loading/error states + footer.
   styles/
@@ -56,7 +55,8 @@ src/                       The app, shared by both sites:
   components/              Small pieces of the page, one job each:
     Dashboard.jsx            picks the team, holds the Games/Standings tab
     Header.jsx  Footer.jsx  StaleBanner.jsx
-    Home.jsx                 the home page at / (wpghockey only; edit its text here)
+    NewAddressNotice.jsx     the temporary "New Address" strip above the header
+    Home.jsx                 the home page at / (edit its text here)
     SocialLinks.jsx          the contact links on the home page
     FavouriteLinks.jsx       favourite-team links above the pickers (or the hint when there are none)
     LeafIcon.jsx             the maple leaf that marks favourites
@@ -73,44 +73,41 @@ src/                       The app, shared by both sites:
   lib/                     Plain functions with tests (no React):
     constants.js           Short names, UTC-5 offset, stale-data limit, data addresses.
     leagues.js             Which division to show, grouping by age for the picker.
-    route.js               Addresses (/u15-a2-nbc/winterhawks-white, or /winterhawks-white) <-> division and team.
+    route.js               Addresses (/u15-a2-nbc/winterhawks-white) <-> division and team.
     format.js              Dates and times.
     games.js               Splits games into upcoming / waiting / results; win/loss from a team's view.
     standings.js           Column sorting, P%, record text ("5-0-0").
     teams.js               Team list, short names, which team to show first.
     favourites.js          Adding, removing and reading favourite teams.
   assets/ice.svg           The ice background tile (made by scripts/make-ice.mjs).
-scripts/seed.mjs           Rebuilds both sites' seed data from the live site (npm run seed).
+scripts/seed.mjs           Rebuilds the seed data from the live site (npm run seed).
 scripts/make-ice.mjs       Redraws the ice background, src/assets/ice.svg (node scripts/make-ice.mjs).
-worker/                    The Cloudflare Worker, shared by both sites:
+worker/                    The Cloudflare Worker:
   index.js                 Starts a refresh every hour (7am to 1am), runs queued jobs, serves the data.
   refresh.js               The refresh jobs (one for the division lists + schedule, one per division).
   divisions.js             Reads Hockey Winnipeg's lists of divisions.
   parse.js                 Reads a division's standings/results page into JSON.
   schedule.js              Reads the schedule page and adds upcoming games.
 test/                      Tests for the helpers, parsers, merge, refresh jobs and site configs.
-wrangler.toml              Cloudflare config for the Winterhawks site (domain, cron, queue, KV, divisions).
-wrangler.wpghockey.toml    The same for wpghockey.
+wrangler.toml              Cloudflare config (domain, cron, queue, KV).
 ```
 
 Common edits:
 
 - **Colours, corner roundness, page width:** `src/styles/theme.css`
 - **Home page text (about, data source, how it was built):** `src/components/Home.jsx`
-- **Site title, logo, divisions, default team, footer link, home page on/off:** `sites/<site>/config.js` (if you change the
-  Winterhawks divisions, change `LEAGUES` in `wrangler.toml` to match; the tests check)
+- **Site title, logo, divisions, default team, footer link, home page on/off:** `sites/wpghockey/config.js` (if you
+  limit the divisions, set `LEAGUES` in `wrangler.toml` to match; the tests check)
 - **Short names for phones ("WH"), how many upcoming games show, "stale data" warning time:**
   `src/lib/constants.js`
 
 ## How the data stays fresh
 
-- Each site has its own Worker and storage, running the same code. Every hour from 7am to 1am Winnipeg time
-  (`0 0-6,12-23 * * *`, in UTC) each Worker's cron starts a refresh; nothing runs overnight. The work is split into small jobs
+- Every hour from 7am to 1am Winnipeg time (`0 0-6,12-23 * * *`, in UTC) the Worker's cron starts a refresh; nothing runs overnight. The work is split into small jobs
   that go through a Cloudflare Queue, one at a time, so each stays inside the free plan's CPU limit:
   - first, the two division lists and https://www.hockeywinnipeg.ca/a-male-team-schedules (upcoming games)
   - then one job per division, 10 seconds apart, each reading that division's standings/results page
-    (`worker/parse.js`). A full refresh takes about 5 minutes on wpghockey; the Winterhawks Worker only does
-    U15 A2 NBC (`LEAGUES` in `wrangler.toml`).
+    (`worker/parse.js`). A full refresh takes about 5 minutes.
 
   Results go into Workers KV and are served as `/leagues.json` and `/data/<division>.json`.
 - If a division's page changes shape or can't be fetched, the parser throws and that division's **previous good
@@ -118,7 +115,7 @@ Common edits:
   The site shows a warning banner if the data is more than 24 hours old.
 - Female divisions have no upcoming games beyond what their results pages list: the female schedule page loads
   its table with JavaScript.
-- `sites/<site>/public/leagues.json` and `data/` are seed data (Dec 6, 2026), used until the refreshes run.
+- `sites/wpghockey/public/leagues.json` and `data/` are seed data (Dec 6, 2026), used until the refreshes run.
 
 ## Run it on your computer
 
@@ -126,19 +123,17 @@ You need Node 20.19+ (or 22.12+).
 
 ```bash
 npm install
-npm run dev                # Winterhawks site with live reload (seed data)
-npm run dev:wpghockey      # wpghockey site
+npm run dev                # the site with live reload (seed data)
 npm test                   # all the tests
-npm run build              # builds both sites into dist/winterhawks/ and dist/wpghockey/
+npm run build              # builds the site into dist/wpghockey/
 ```
 
 ## Deploy
 
 Code lives at https://github.com/chrispappas/wpghockey-standings.
 
-**Pushing to `main` deploys both sites.** GitHub Actions (`.github/workflows/deploy.yml`) runs the tests and
-build on every pull request and on `main`, and when `main` passes it runs `npm run deploy`
-(`deploy:winterhawks`, then `deploy:wpghockey`). Watch runs in the repo's Actions tab. It needs two repository
+**Pushing to `main` deploys the site.** GitHub Actions (`.github/workflows/deploy.yml`) runs the tests and
+build on every pull request and on `main`, and when `main` passes it runs `npm run deploy`. Watch runs in the repo's Actions tab. It needs two repository
 secrets (Settings > Secrets and variables > Actions):
 
 - `CLOUDFLARE_ACCOUNT_ID`: shown by `npx wrangler whoami`.
@@ -147,47 +142,38 @@ secrets (Settings > Secrets and variables > Actions):
 
 ### Previews of pull requests
 
-Every pull request (from this repo, not forks) also gets a preview of both sites, so you can try a change on
-your phone before merging. A comment on the PR links them, and they update on every push:
-
-- `https://pr-<number>-wpghockey-standings.nexventures.workers.dev`
-- `https://pr-<number>-winterhawks-u15-a2-nbc.nexventures.workers.dev`
+Every pull request (from this repo, not forks) also gets a preview of the site, so you can try a change on
+your phone before merging. A comment on the PR links it, and it updates on every push:
+`https://pr-<number>-wpghockey-standings.nexventures.workers.dev`
 
 Previews show the live data but never refresh it (no cron, no queue, no `/refresh`), and search engines are
 told not to index them. They're deleted when the PR is merged or closed. The settings are the `[previews]`
-block at the bottom of each wrangler file. To make one by hand from your computer:
-`npm run build && npx wrangler preview --name my-test` (add `--config wrangler.wpghockey.toml` for wpghockey;
-delete it with `npx wrangler preview delete --name my-test`).
+block at the bottom of `wrangler.toml`. To make one by hand from your computer:
+`npm run build && npx wrangler preview --name my-test` (delete it with
+`npx wrangler preview delete --name my-test`).
 
 To deploy by hand from your computer instead:
 
 ```bash
 npx wrangler login              # once per computer
-npm run deploy:winterhawks      # or deploy:wpghockey, or deploy for both
+npm run deploy
 ```
 
 ### One-time setup
 
-Each site's Worker needs a queue (and wpghockey its own storage, already created). Run once:
-
-```bash
-npx wrangler queues create winterhawks-u15-a2-nbc-jobs
-```
+The Worker needs a queue (already created). Run once:
 
 ```bash
 npx wrangler queues create wpghockey-standings-jobs
 ```
 
-The addresses (wpghockey.ca, winterhawks.wpghockey.ca) are created on deploy; wpghockey.ca must be a site in the
-Cloudflare account first. The old chrispappas.dev addresses are still listed in the wrangler files so old links
-keep working.
+The address wpghockey.ca is created on deploy; wpghockey.ca must be a site in the Cloudflare account first.
 
-To try a Worker locally first (serves the built site and the data through the Worker, using local storage):
+To try the Worker locally first (serves the built site and the data through the Worker, using local storage):
 
 ```bash
 npm run build
-npx wrangler dev                                   # Winterhawks
-npx wrangler dev --config wrangler.wpghockey.toml  # wpghockey
+npx wrangler dev
 ```
 
 ### Starting over on a new Cloudflare account
@@ -197,33 +183,90 @@ npx wrangler login
 npx wrangler kv namespace create DATA
 ```
 
-Copy the `id` that last command prints into `wrangler.toml` (`[[kv_namespaces]]`), change or remove the
-`routes` custom domain, create the queue (above), then `npm run deploy:winterhawks`. Do the same for
-`wrangler.wpghockey.toml`.
+Copy the `id` that last command prints into `wrangler.toml` (`[[kv_namespaces]]` and `[[previews.kv_namespaces]]`),
+change or remove the `routes` custom domain, create the queue (above), then `npm run deploy`.
 
 ## Check the refresh
 
-Each site needs its own key (pick any long random string, e.g. from `openssl rand -hex 24`):
+Set a key once (pick any long random string, e.g. from `openssl rand -hex 24`):
 
 ```bash
 npx wrangler secret put REFRESH_KEY
 ```
 
-```bash
-npx wrangler secret put REFRESH_KEY --config wrangler.wpghockey.toml
-```
-
-Then open `https://winterhawks.wpghockey.ca/refresh?key=<that string>&league=u15-a2-nbc`. You should see
+Then open `https://wpghockey.ca/refresh?key=<that string>&league=u15-a2-nbc`. You should see
 `{"ok":true,"job":"u15-a2-nbc","teams":11,"games":55,"unplayed":21,...}` (counts change through the season).
 `league=directory` checks the division lists and schedule page instead, and `league=all` starts a full refresh
-in the background (the same as the 3-hourly one). On wpghockey, use any division, e.g.
-`https://wpghockey.ca/refresh?key=<key>&league=u11-a1`. If you see `ok:false`, the error says
+in the background (the same as the hourly one). Any division id works, e.g. `league=u11-a1`. If you see `ok:false`, the error says
 what the parser didn't like (for example, a table it couldn't find or a bot-block response).
-To watch scheduled runs: `npx wrangler tail` (add `--config wrangler.wpghockey.toml` for wpghockey). Without `REFRESH_KEY` set, `/refresh` does not exist.
+To watch scheduled runs: `npx wrangler tail`. Without `REFRESH_KEY` set, `/refresh` does not exist.
 
 The parsers are tested against saved copies of the real pages (`test/live-page.html` and
 `test/schedule-page.html`). If a site changes and refreshes start failing (`/refresh` shows the error, and a
 schedule problem shows up in `warnings`), save a new copy and update the tests.
+
+## Old addresses
+
+These forward to wpghockey.ca with Cloudflare **Redirect Rules**, set up by hand in the dashboard (not in this
+repo; the Worker doesn't know about them):
+
+| Old address | Goes to |
+|---|---|
+| `wpghockey.chrispappas.dev/<anything>` | `wpghockey.ca/<same path>` (query string kept), 301 |
+| `winterhawks.chrispappas.dev` (any path) | `wpghockey.ca/u15-a2-nbc/winterhawks-white`, 301 |
+| `winterhawks.wpghockey.ca` (any path) | `wpghockey.ca/u15-a2-nbc/winterhawks-white`, 302 |
+
+winterhawks.wpghockey.ca uses 302 (temporary) so browsers don't remember it for good, in case it ever points
+somewhere else. Once nobody uses the chrispappas.dev addresses, delete those rules and DNS records.
+
+### Setting them up
+
+Each old name needs a DNS record that goes through Cloudflare (orange cloud) for a rule to catch it. While a
+Worker owns the name (as a custom domain) Cloudflare manages that record, so free the name first.
+
+1. **Retire the Winterhawks Worker** (frees winterhawks.wpghockey.ca and winterhawks.chrispappas.dev):
+
+   ```bash
+   npx wrangler delete --name winterhawks-u15-a2-nbc
+   ```
+
+   Then, optionally, delete its queue and storage (in Workers & Pages > KV, the namespace whose id starts
+   `bdccb2d4`):
+
+   ```bash
+   npx wrangler queues delete winterhawks-u15-a2-nbc-jobs
+   ```
+
+2. **Free wpghockey.chrispappas.dev:** dashboard > Workers & Pages > wpghockey-standings > Settings > Domains &
+   Routes; if wpghockey.chrispappas.dev is still listed, remove it (`wrangler.toml` no longer lists it).
+3. **Add placeholder DNS records** (dashboard > the zone > DNS > Records > Add record): type `AAAA`, content
+   `100::`, Proxy status **on** (orange cloud).
+   - In the **chrispappas.dev** zone: name `wpghockey`, and again with name `winterhawks`.
+   - In the **wpghockey.ca** zone: name `winterhawks`.
+4. **Add the rules** (dashboard > the zone > Rules > Overview > Create rule > Redirect Rule; the free plan allows
+   10 per zone):
+   - **chrispappas.dev**, rule "Old wpghockey address": Custom filter expression, *Hostname* *equals*
+     `wpghockey.chrispappas.dev`. Then: URL redirect, Type **Dynamic**, expression
+     `concat("https://wpghockey.ca", http.request.uri.path)`, status code **301**, tick **Preserve query string**.
+   - **chrispappas.dev**, rule "Old Winterhawks address": *Hostname* *equals* `winterhawks.chrispappas.dev`.
+     Then: Type **Static**, URL `https://wpghockey.ca/u15-a2-nbc/winterhawks-white`, status code **301**,
+     Preserve query string unticked.
+   - **wpghockey.ca**, rule "Winterhawks shortcut": *Hostname* *equals* `winterhawks.wpghockey.ca`. Then: Type
+     **Static**, URL `https://wpghockey.ca/u15-a2-nbc/winterhawks-white`, status code **302**, Preserve query
+     string unticked.
+5. **Check** (each should print a `location:` line pointing at wpghockey.ca):
+
+   ```bash
+   curl -sI https://wpghockey.chrispappas.dev/u15-a2-nbc/kings | grep -i -E '^(HTTP|location)'
+   ```
+
+   ```bash
+   curl -sI https://winterhawks.chrispappas.dev/ | grep -i -E '^(HTTP|location)'
+   ```
+
+   ```bash
+   curl -sI https://winterhawks.wpghockey.ca/kings | grep -i -E '^(HTTP|location)'
+   ```
 
 ## Notes
 

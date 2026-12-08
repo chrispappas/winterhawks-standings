@@ -6,6 +6,7 @@ import Footer from './components/Footer.jsx';
 import Header from './components/Header.jsx';
 import Home from './components/Home.jsx';
 import LeaguePicker from './components/LeaguePicker.jsx';
+import NewAddressNotice from './components/NewAddressNotice.jsx';
 import TeamPicker from './components/TeamPicker.jsx';
 import { useFavourites } from './hooks/useFavourites.js';
 import { useJson } from './hooks/useJson.js';
@@ -25,8 +26,8 @@ function subtitleFor({ status, data }) {
   if (status === 'loading') return 'Loading…';
   if (status === 'error') return 'Couldn’t load the latest data. Try again in a minute.';
   if (!data.updated) return data.division;
-  // Non-breaking spaces keep "on Dec 6 at 10:48am" together when the line wraps on a phone.
-  return `Updated from hockeywinnipeg.ca ${`on ${formatUpdated(data.updated)}`.replaceAll(' ', ' ')}`;
+  // Non-breaking spaces keep "Dec 6 10:48am" together when the line wraps on a phone.
+  return `Updated ${formatUpdated(data.updated).replaceAll(' ', '\u00a0')} from hockeywinnipeg.ca`;
 }
 
 export default function App() {
@@ -77,6 +78,7 @@ export default function App() {
     const lastLeague = leagues?.find((l) => l.id === readStored('league'));
     return (
       <>
+        <NewAddressNotice />
         <Header title={title} subtitle={subtitleFor(index)} homePath={homePath} navigate={navigate} />
         <div className="wrap">
           {favouriteLinks}
@@ -89,6 +91,7 @@ export default function App() {
 
   return (
     <>
+      <NewAddressNotice />
       <Header
         title={title}
         subtitle={subtitleFor(index.status === 'error' ? index : division)}

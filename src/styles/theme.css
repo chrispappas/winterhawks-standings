@@ -31,6 +31,10 @@
   --header-subtext: #dbe6f3;
   --header-stripe: var(--brand-red);
 
+  /* ---- New address notice (the strip above the header) ---- */
+  --notice-bg: var(--brand-black);
+  --notice-text: #fff;
+
   /* ---- Cards, tabs, table ---- */
   --card-accent: var(--brand-red); /* stripe on top of the team summary card */
   --tab-active-bg: var(--brand-navy);

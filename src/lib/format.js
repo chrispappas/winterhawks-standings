@@ -35,8 +35,8 @@ export function winnipegNow(now = new Date()) {
   return new Date(now.getTime() + UTC_OFFSET_HOURS * 36e5).toISOString().slice(0, 16);
 }
 
-/** "Dec 6 at 10:48am" (Winnipeg time) for the "Updated …" line. Takes a UTC ISO timestamp. */
+/** "Dec 6 10:48am" (Winnipeg time) for the "Updated …" line. Takes a UTC ISO timestamp. */
 export function formatUpdated(isoUtc) {
   const local = winnipegNow(new Date(isoUtc));
-  return `${formatDay(local).date} at ${formatTime(local)}`;
+  return `${formatDay(local).date} ${formatTime(local)}`;
 }

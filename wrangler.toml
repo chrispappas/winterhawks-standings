@@ -1,37 +1,30 @@
-# The Winterhawks site (winterhawks.wpghockey.ca): U15 A2 NBC only. Deploy: npm run deploy:winterhawks
-# The all-divisions site is wrangler.wpghockey.toml; both run the same code.
-name = "winterhawks-u15-a2-nbc"
+# The site (wpghockey.ca). Deploy: npm run deploy
+name = "wpghockey-standings"
 main = "worker/index.js"
 compatibility_date = "2026-12-01"
 
-# No workers.dev address for this site (only the custom domains below), but keep preview addresses on: pull
-# request previews (see [previews] at the bottom) are served at pr-<number>-winterhawks-u15-a2-nbc.<account>.workers.dev.
-preview_urls = true
-
-# Custom domains: Cloudflare creates the DNS records on deploy (wpghockey.ca is in this account). The old
-# chrispappas.dev address stays so existing bookmarks keep working; remove it once nobody uses it.
+# Custom domain: Cloudflare creates the DNS record on deploy (wpghockey.ca is in this account). The old
+# addresses (wpghockey.chrispappas.dev, winterhawks.chrispappas.dev, winterhawks.wpghockey.ca) are Cloudflare
+# Redirect Rules to here, set up in the dashboard, not in this file (see README). The workers.dev address keeps
+# working too.
+workers_dev = true
 routes = [
-  { pattern = "winterhawks.wpghockey.ca", custom_domain = true },
-  { pattern = "winterhawks.chrispappas.dev", custom_domain = true }, # old address
+  { pattern = "wpghockey.ca", custom_domain = true },
 ]
 
-# Only the divisions this site shows (comma-separated ids); see sites/winterhawks/config.js.
-[vars]
-LEAGUES = "u15-a2-nbc"
-
-# Static site: `npm run build:winterhawks` puts the React app in dist/winterhawks/. Only these paths run Worker code;
+# Static site: `npm run build` puts the React app in dist/wpghockey/. Only these paths run Worker code;
 # everything else is served straight from static assets.
 [assets]
-directory = "./dist/winterhawks"
+directory = "./dist/wpghockey"
 binding = "ASSETS"
-# Addresses like /winterhawks-white aren't files: serve the app (index.html) and let it read the path.
+# Addresses like /u15-a2-nbc/winterhawks-white aren't files: serve the app (index.html) and let it read the path.
 not_found_handling = "single-page-application"
 run_worker_first = ["/data.json", "/data/*", "/leagues.json", "/refresh"]
 
-# Holds the latest scraped data. Created with: npx wrangler kv namespace create DATA
+# Holds the latest scraped data. Created with: npx wrangler kv namespace create DATA_MULTI
 [[kv_namespaces]]
 binding = "DATA"
-id = "bdccb2d4c73c4292afd05674bb674533"
+id = "643baec490d1464e9b2eebd1212cf566"
 
 # Every hour from 7am to 1am Winnipeg time (UTC-5 all year): 12:00 … 23:00 and 00:00 … 06:00 UTC. Nothing
 # overnight. Each run queues a refresh cycle; see worker/refresh.js. Never more often than hourly.
@@ -39,24 +32,23 @@ id = "bdccb2d4c73c4292afd05674bb674533"
 crons = ["0 0-6,12-23 * * *"]
 
 # Refresh jobs go through this queue so each one runs as its own invocation (inside the free plan's 10 ms CPU
-# limit), one at a time. Created with: npx wrangler queues create winterhawks-u15-a2-nbc-jobs
+# limit), one at a time. Created with: npx wrangler queues create wpghockey-standings-jobs
 [[queues.producers]]
 binding = "JOBS"
-queue = "winterhawks-u15-a2-nbc-jobs"
+queue = "wpghockey-standings-jobs"
 
 [[queues.consumers]]
-queue = "winterhawks-u15-a2-nbc-jobs"
+queue = "wpghockey-standings-jobs"
 max_batch_size = 1   # one job per invocation
 max_concurrency = 1  # one page request to hockeywinnipeg.ca at a time
 max_retries = 0      # a failed job waits for the next cycle
 
-# Pull request previews (`wrangler preview`, run by .github/workflows/deploy.yml): pr-<number>-winterhawks-u15-a2-nbc.<account>.workers.dev.
+# Pull request previews (`wrangler preview`, run by .github/workflows/deploy.yml): pr-<number>-wpghockey-standings.<account>.workers.dev.
 # Previews don't inherit bindings or vars from above, so they're listed again here. A preview reads the live
 # data from the same KV namespace but never writes it: it gets no cron, no queue and no REFRESH_KEY secret, so
 # /refresh doesn't exist there.
 [previews]
-vars = { LEAGUES = "u15-a2-nbc" }
 
 [[previews.kv_namespaces]]
 binding = "DATA"
-id = "bdccb2d4c73c4292afd05674bb674533"
+id = "643baec490d1464e9b2eebd1212cf566"

@@ -7,7 +7,7 @@
 //   div:<id>         one division's standings and games                   served as /data/<id>.json
 //   schedule:<id>    that division's raw schedule rows, for its next refresh; `updated` is when they last changed
 //
-// The free plan allows 1,000 storage writes a day (both sites together). A division's schedule rows are written
+// The free plan allows 1,000 storage writes a day (the whole account). A division's schedule rows are written
 // only when they change, so a refresh cycle costs about one write per division plus the index.
 //
 // Two kinds of job. "directory" re-reads the division lists and the schedule page. Each division's own job
@@ -19,7 +19,7 @@ import { groupScheduleRows, mergeSchedule, parseSchedule, scheduleFromGames } fr
 
 // Every CYCLE_HOURS the cron queues the directory job; when it finishes, it queues one job per division,
 // DIVISION_SPACING_SECONDS apart, so hockeywinnipeg.ca sees one page request at a time.
-// The cron (wrangler.toml, wrangler.wpghockey.toml) runs every hour from 7am to 1am Winnipeg time; keep the
+// The cron (wrangler.toml) runs every hour from 7am to 1am Winnipeg time; keep the
 // footer, the home page, the README and CLAUDE.md in step with it.
 export const CYCLE_HOURS = 1;
 export const DIVISION_SPACING_SECONDS = 10;

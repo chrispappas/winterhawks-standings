@@ -3,7 +3,8 @@ import react from '@vitejs/plugin-react';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { SITES } from './sites/index.js';
 
-// One app, two sites. The site is the Vite "mode": `vite --mode winterhawks`, `vite build --mode wpghockey`.
+// The site is the Vite "mode": `vite --mode wpghockey`. There's one site now (sites/index.js), but the setup
+// still allows more.
 // Each site has sites/<name>/config.js (imported in the app as "@site") and sites/<name>/public/ (logo, icons,
 // manifest, seed data), and builds into dist/<name>/.
 export default defineConfig(async ({ mode }) => {

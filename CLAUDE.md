@@ -1,22 +1,23 @@
-# Winterhawks / Winnipeg hockey standings sites
+# Winnipeg hockey standings (wpghockey.ca)
 
-Unofficial, mobile-first mirrors of Hockey Winnipeg's standings and game results, plus upcoming games from
-https://www.hockeywinnipeg.ca/a-male-team-schedules. **One codebase, two sites** (user, Dec 2026):
+Unofficial, mobile-first mirror of Hockey Winnipeg's standings and game results, plus upcoming games from
+https://www.hockeywinnipeg.ca/a-male-team-schedules, at **https://wpghockey.ca**: every A division (29: 18 male,
+11 female), no club branding. Worker `wpghockey-standings`, config `wrangler.toml`. React 19 + Vite, served by a
+Cloudflare Worker that scrapes the source into Workers KV.
 
-| Site | Address | Shows | Config | Worker |
-|---|---|---|---|---|
-| Winterhawks | https://winterhawks.wpghockey.ca | U15 A2 NBC only, Winterhawks branding, defaults to Winterhawks White | `sites/winterhawks/`, `wrangler.toml` | `winterhawks-u15-a2-nbc` |
-| wpghockey | https://wpghockey.ca | every A division (29: 18 male, 11 female), no club branding | `sites/wpghockey/`, `wrangler.wpghockey.toml` | `wpghockey-standings` |
+**One site only** (user, Dec 8, 2026). The separate Winterhawks site (winterhawks.wpghockey.ca, Worker
+`winterhawks-u15-a2-nbc`, U15 A2 NBC only) was retired. The old addresses forward with **Cloudflare Redirect
+Rules the user set up by hand in the dashboard, not Worker code** (user: "use redirect/page rules in cloudflare
+rather than app logic"): wpghockey.chrispappas.dev -> wpghockey.ca keeping the path (301); winterhawks.chrispappas.dev
+(301) and winterhawks.wpghockey.ca (302) -> `/u15-a2-nbc/winterhawks-white`. Steps are in the README ("Old
+addresses"). Don't add host checks to the Worker, and don't put those names back in `wrangler.toml`.
 
-Domain moved to wpghockey.ca (user, Dec 7, 2026). The old `*.chrispappas.dev` addresses stay as extra custom
-domains in the wrangler files so old bookmarks work; remove them once nobody uses them.
-
-Each site has `sites/<name>/config.js` (title, logo, divisions, defaults, `ourTeam`, `crossLink`), imported in the
-app as `@site`, and `sites/<name>/public/` (logo, icons, manifest, seed data). The site is the Vite mode
-(`vite --mode winterhawks`); builds go to `dist/<name>/`. The Worker code is shared; `LEAGUES` in a wrangler file
-limits its divisions. Put differences between the sites in the site configs, not in `if (site === …)` code.
-The Winterhawks site links to wpghockey in its footer; **not the other way round** (user). React 19 + Vite,
-each site served by a Cloudflare Worker that scrapes the source into Workers KV.
+The site-config setup is kept so a second site could come back: `sites/wpghockey/config.js` (title, logo,
+divisions, defaults, `ourTeam`, `crossLink`, `home`), imported in the app as `@site`, and `sites/wpghockey/public/`
+(logo, icons, manifest, seed data). The site is the Vite mode (`vite --mode wpghockey`, listed in `sites/index.js`);
+builds go to `dist/wpghockey/`. `LEAGUES` in `wrangler.toml` can limit the Worker's divisions (unset = all). The
+app still supports one-division sites (no picker, `/<team>` addresses) and `ourTeam`/`crossLink`, though
+wpghockey uses none of them. Put any differences in site configs, not in `if (site === …)` code.
 
 `README.md` has the file tree, commands, deploy and refresh-check steps.
 
@@ -24,19 +25,23 @@ each site served by a Cloudflare Worker that scrapes the source into Workers KV.
 
 A parent of a Winterhawks White player, not a full-time developer. **Use Canadian spelling and terminology**
 everywhere (favourite, colour, centre), in site text, code, comments and PRs (user, Dec 7, 2026). Give step-by-step instructions, keep tooling
-light, and favour maintainable code. The user deploys from their own Cloudflare account; pushes to `main` deploy both sites
-(`npm run deploy` = `deploy:winterhawks` + `deploy:wpghockey`).
+light, and favour maintainable code. The user deploys from their own Cloudflare account; pushes to `main` deploy the site
+(`npm run deploy`).
 
 ## Decisions (keep them)
 
 - **Light mode only**, permanently (`color-scheme: light`, no dark styles).
-- **Navy header** with a red stripe under it, on both sites. The Winterhawks site has the Winterhawks logo
-  (header, icons, beside `ourTeam` in standings); wpghockey's header logo is a black puck seen from above with a
+- **New address notice** (user, Dec 8, 2026): a one-line strip above the header on every page, "New Address:
+  wpghockey.ca (learn more)", linking to `/#new-address` (the "New Address" section of the home page; `Home.jsx`
+  scrolls to it once the division list loads). `NewAddressNotice.jsx`; the user will remove it after about a
+  week (delete the file, its two uses in `App.jsx`, `.new-address-notice` in `app.css`, `--notice-*` in
+  `theme.css`). The home page section stays.
+- **Navy header** with a red stripe under it. The header logo is a black puck seen from above with a
   red Canadian-flag maple leaf on it (`sites/wpghockey/public/logo.svg`; user, Dec 7, 2026); its tab and home-screen
   icons are the same puck on navy (Dec 8, 2026). The site config's `logo` gives `src`, `alt`, `width`, `height`. The user rejected hand-drawn
   hockey nets, a rink, a Winnipeg outline and a Perimeter Highway map as logos; don't offer them again.
   Brand colours: red `#DF262A`, navy `#295882`, black `#201E1F`, white.
-- **Ice background** on both sites (user, Dec 7, 2026): a faint skated-ice tile (`src/assets/ice.svg`, made by
+- **Ice background** (user, Dec 7, 2026): a faint skated-ice tile (`src/assets/ice.svg`, made by
   `scripts/make-ice.mjs`; cloudy patches plus skate marks in every direction), fixed behind the page, strength
   `--ice-opacity` in `theme.css`. A faded rink drawing behind it was tried and rejected.
 - **CSS in separate files.** `src/styles/theme.css` holds every colour and size as a variable; `app.css` only
@@ -44,7 +49,7 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
 - **Refresh every hour from 7am to 1am Winnipeg time** (`0 0-6,12-23 * * *` UTC, 19 runs a day; user, Dec 8,
   2026; it was every 3 hours), nothing overnight; the Worker sends an honest User-Agent. The cron must never run
   more often than hourly (user, Dec 2026); ask before changing it. **KV free plan: 1,000 writes/day for the
-  whole account.** A cycle writes `index` plus one `div:<id>` per division (~33 across both sites, ~630/day);
+  whole account.** A cycle writes `index` plus one `div:<id>` per division (~30, ~570/day);
   `schedule:<id>` is written only when its rows change, and the last good schedule-page read is
   `index.schedule_checked` (that's what the 24 h schedule warning uses). Don't add per-cycle writes without
   redoing this sum. Doing all ~31 pages in one invocation would exceed the Workers free-plan 10 ms CPU limit, so the
@@ -56,21 +61,20 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
 - **Keep last good data.** The parser throws on anything unexpected; the Worker writes KV only after a
   successful parse. KV keys: `index` (division list, served as `/leagues.json`), `div:<id>` (served as
   `/data/<id>.json`; `/data.json` still serves `u15-a2-nbc` for old clients), `schedule:<id>` (that division's raw
-  schedule rows). Before the first refresh the Worker falls back to the site's seed files (`sites/<name>/public/`). The client shows a stale banner after 24 h (`STALE_AFTER_HOURS`) instead of the Worker
+  schedule rows). Before the first refresh the Worker falls back to the seed files (`sites/wpghockey/public/`). The client shows a stale banner after 24 h (`STALE_AFTER_HOURS`) instead of the Worker
   serving errors.
 - **Trust the site's standings order** instead of re-sorting (it is consistent with points, then fewest goals
   against, not goal difference).
 - **Manitoba is permanently UTC-5, no daylight saving** (user, Dec 2026). Use the fixed `UTC_OFFSET_HOURS` in
   `src/lib/constants.js`, not `Intl`/`America/Winnipeg`: older tz data still has a UTC-6 winter. Functions
   in `src/lib/` take `now` as an argument so they stay testable.
-- **Home page at `/` on wpghockey** (`home: true` in its config; user, Dec 7, 2026): `src/components/Home.jsx`
+- **Home page at `/`** (`home: true` in the config; user, Dec 7, 2026): `src/components/Home.jsx`
   describes the site, the data source, the user and how it was built with Claude, and links every division
-  (grouped by age) plus "Back to <last division>" if one is remembered. `/` no longer jumps to a division
-  there; the header title and a footer "About this site" link go home. Winterhawks has `home: false` and is
-  unchanged (`/` opens Winterhawks White). The "About me" text is the user's own words (Dec 7, 2026): don't reword it.
-- **The address is the selection** (`src/lib/route.js`, `useRoute`): `/<division id>/<team slug>` on wpghockey
-  (`/u15-a2-nbc/winterhawks-white`), just `/<team slug>` on a one-division site like Winterhawks
-  (`/winterhawks-white`; no division picker there). Division ids and team slugs use the same rule ("U15 A2 -
+  (grouped by age) plus "Back to <last division>" if one is remembered, then a "New Address" section
+  (`id="new-address"`, Dec 8, 2026). The header title and a footer "About this site" link go home. The "About
+  me" text is the user's own words (Dec 7, 2026): don't reword it.
+- **The address is the selection** (`src/lib/route.js`, `useRoute`): `/<division id>/<team slug>`
+  (`/u15-a2-nbc/winterhawks-white`); a one-division site would use just `/<team slug>` (no division picker). Division ids and team slugs use the same rule ("U15 A2 -
   NBC" -> `u15-a2-nbc`). Division (a site with a home page shows it at `/` instead): address, then `localStorage` `league`, then the site's `defaultLeague`,
   then the first in the list. Team (remembered per division, `team:<id>`): address, saved, the site's
   `defaultTeam`, then the first alphabetically. Matching is by slug, so case and punctuation don't matter. Whatever division and team end up on screen are saved
@@ -101,8 +105,6 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
   links `REPO_URL` (both in `constants.js`).
 - Template-literal text in JSX (`{`${a} · ${b}`}`) in `GameRow`, `TeamSummary` and `Footer` is deliberate: it
   kept the React port pixel-identical to the earlier single-file version.
-- The Winterhawks site was checked element-by-element against the pre-split `main` build (Dec 6, 2026) and is
-  identical apart from the footer's wpghockey link. Keep it that way unless the user asks for changes.
 
 ## Source page facts
 
@@ -171,31 +173,32 @@ styles stripped), `test/schedule-page.html` (schedule table only, our division p
 copy, then fix the parser and its test together.
 
 `test/u15-a2-nbc-data.json` is the test reference: its numeric-id games equal the parsed `live-page.html`, its
-`s-` games are the merged schedule, and the lib tests assert on its contents. `test/sites.test.mjs` checks each
-site config against its seed data and wrangler file.
+`s-` games are the merged schedule, and the lib tests assert on its contents. `test/sites.test.mjs` checks the
+site config against its seed data and `wrangler.toml`.
 
-`sites/<name>/public/leagues.json` and `data/*.json` are each site's seed (served until the first KV refresh,
-and by `npm run dev` / `npm run dev:wpghockey`). `npm run seed` rebuilds both from the live site (~31 fetches,
+`sites/wpghockey/public/leagues.json` and `data/*.json` are the seed (served until the first KV refresh,
+and by `npm run dev`). `npm run seed` rebuilds it from the live site (~31 fetches,
 1 s apart); `npm run seed -- <dir>` caches pages in `<dir>`. The lib tests read the wpghockey seed.
 
-To exercise a Worker locally: `npm run build`, then the `worker` (Winterhawks, port 8787) or
-`worker:wpghockey` (8788) entry in `.claude/launch.json` (`npx wrangler dev [--config wrangler.wpghockey.toml]
---local --test-scheduled --var REFRESH_KEY:testkey`);
+To exercise the Worker locally: `npm run build`, then the `worker` entry (port 8787) in `.claude/launch.json`
+(`npx wrangler dev --local --test-scheduled --var REFRESH_KEY:testkey`);
 hit `/refresh?key=testkey&league=<id|directory>` (runs that job now) or `league=all` /
 `/__scheduled?cron=0+12+*+*+*` (queues a full cycle; watch the dev server log).
 
 ## Open items
 
 - React version deployed Dec 6, 2026 (replaced the single-file version; existing KV data carried over).
-- The Winterhawks logo PNGs (`sites/winterhawks/public/`) were cut from a JPG the user supplied (original not in
-  the repo). They may want to confirm with the association that using it is fine. wpghockey's icon PNGs were
+- Retiring the Winterhawks site (Dec 8, 2026): the user deletes the `winterhawks-u15-a2-nbc` Worker (and
+  optionally its queue and KV namespace `bdccb2d4…`), adds proxied placeholder DNS records and the Redirect
+  Rules (README, "Old addresses"). Its logo files were removed with `sites/winterhawks/` (in git history).
+- wpghockey's icon PNGs were
   rendered from `logo.svg` with `sharp` (already in node_modules via a dependency): the puck centred on a navy
   square, about 70% wide, and larger in `favicon-32.png` so it reads at 32px.
 - GitHub: https://github.com/chrispappas/wpghockey-standings (public). Pushes to `main` test and deploy via
-  `.github/workflows/deploy.yml`; pull requests test, then get Cloudflare **Previews** of both sites
+  `.github/workflows/deploy.yml`; pull requests test, then get a Cloudflare **Preview** of the site
   (`wrangler preview --name pr-<n>`, open beta, Wrangler 4.135+), linked in a bot comment and deleted on close
-  (set up Dec 7, 2026). Previews don't inherit bindings/vars: each wrangler file's `[previews]` block repeats
-  `DATA` (the production KV, read only) and `LEAGUES`. No cron, queue consumer or `REFRESH_KEY` in previews, so
+  (set up Dec 7, 2026). Previews don't inherit bindings/vars: `wrangler.toml`'s `[previews]` block repeats
+  `DATA` (the production KV, read only) and would need any `LEAGUES`. No cron, queue consumer or `REFRESH_KEY` in previews, so
   they never write KV; keep it that way. Account workers.dev subdomain: `nexventures`.
 
 ## Backlog (none started)
