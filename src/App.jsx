@@ -1,11 +1,13 @@
 import site from '@site';
 import { useCallback, useEffect } from 'react';
 import Dashboard from './components/Dashboard.jsx';
+import FavouriteLinks from './components/FavouriteLinks.jsx';
 import Footer from './components/Footer.jsx';
 import Header from './components/Header.jsx';
 import Home from './components/Home.jsx';
 import LeaguePicker from './components/LeaguePicker.jsx';
 import TeamPicker from './components/TeamPicker.jsx';
+import { useFavourites } from './hooks/useFavourites.js';
 import { useJson } from './hooks/useJson.js';
 import { useRoute } from './hooks/useRoute.js';
 import { readStored, store } from './hooks/storage.js';
@@ -48,6 +50,18 @@ export default function App() {
     [navigate],
   );
   const pathFor = useCallback((team) => buildPath(leagueId, team, routeOptions), [leagueId]);
+  const [favourites, toggleFavourite] = useFavourites();
+  const favouriteLinks = (
+    <FavouriteLinks
+      favourites={favourites}
+      leagues={leagues}
+      current={{ league: onHome ? '' : leagueId, team: route.team }}
+      pathFor={(id, team) => buildPath(id, team, routeOptions)}
+      navigate={navigate}
+      showLeague={!singleLeague}
+      showHint={!onHome}
+    />
+  );
   const title = singleLeague || onHome ? site.title : league?.name || site.title;
 
   // Once a division has loaded, Dashboard puts the team in the tab title instead.
@@ -65,6 +79,7 @@ export default function App() {
       <>
         <Header title={title} subtitle={subtitleFor(index)} homePath={homePath} navigate={navigate} />
         <div className="wrap">
+          {favouriteLinks}
           <Home leagues={leagues} lastLeague={lastLeague} navigate={navigate} />
           <Footer homePath={homePath} navigate={navigate} />
         </div>
@@ -81,6 +96,7 @@ export default function App() {
         navigate={navigate}
       />
       <div className="wrap">
+        {favouriteLinks}
         {division.status === 'ready' ? (
           <Dashboard
             key={leagueId}
@@ -91,6 +107,8 @@ export default function App() {
             pathFor={pathFor}
             navigate={navigate}
             leaguePicker={leaguePicker}
+            favourites={favourites}
+            onToggleFavourite={toggleFavourite}
           />
         ) : (
           leagues && (

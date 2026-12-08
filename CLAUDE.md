@@ -22,7 +22,8 @@ each site served by a Cloudflare Worker that scrapes the source into Workers KV.
 
 ## The user
 
-A parent of a Winterhawks White player, not a full-time developer. Give step-by-step instructions, keep tooling
+A parent of a Winterhawks White player, not a full-time developer. **Use Canadian spelling and terminology**
+everywhere (favourite, colour, centre), in site text, code, comments and PRs (user, Dec 7, 2026). Give step-by-step instructions, keep tooling
 light, and favour maintainable code. The user deploys from their own Cloudflare account; pushes to `main` deploy both sites
 (`npm run deploy` = `deploy:winterhawks` + `deploy:wpghockey`).
 
@@ -69,6 +70,11 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
   one. Old `#team=` links are not supported (user). The Worker's assets use
   `not_found_handling = "single-page-application"` so any such path serves index.html. Pickers sit side by
   side, stacked at 480px and below.
+- **Favourite teams** (user, Dec 7, 2026, for parents with kids on several teams): the star button ("Add fav",
+  "Fav" once added) on the team summary card adds the division + team to `localStorage` `favourites` (`src/lib/favourites.js`, `useFavourites`).
+  Favourites show as plain red text links with a star (no button styling; user) above the pickers (and at the top
+  of the home page), in the order added; the one on screen is bold, not hidden. No division name on a
+  one-division site. With none saved, team pages show a one-line hint pointing to the star button instead.
 - Divisions where teams have GP but no game has a score (U9 A1, U18 A2 - NBC, U9 female) don't publish scores:
   `scoresPublished()` hides "Waiting on score"/results and shows a note instead.
 - A game with no score whose start time has passed shows under "Waiting on score", not "Upcoming".
