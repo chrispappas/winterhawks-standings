@@ -9,8 +9,9 @@ Cloudflare Worker that scrapes the source into Workers KV.
 `winterhawks-u15-a2-nbc`, U15 A2 NBC only) was retired. The old addresses forward with **Cloudflare Redirect
 Rules the user set up by hand in the dashboard, not Worker code** (user: "use redirect/page rules in cloudflare
 rather than app logic"): wpghockey.chrispappas.dev -> wpghockey.ca keeping the path (301); winterhawks.chrispappas.dev
-(301) and winterhawks.wpghockey.ca (302) -> `/u15-a2-nbc/winterhawks-white`. Steps are in the README ("Old
-addresses"). Don't add host checks to the Worker, and don't put those names back in `wrangler.toml`.
+(301) and winterhawks.wpghockey.ca (302) -> `/u15-a2-nbc/winterhawks-white`; any other `*.wpghockey.ca`
+(wildcard DNS record) -> `wpghockey.ca/` (301; user, Dec 8, 2026: bots hit names like app.wpghockey.ca). Steps are
+in the README ("Old addresses and other subdomains"). Don't add host checks to the Worker, and don't put those names back in `wrangler.toml`.
 
 The site-config setup is kept so a second site could come back: `sites/wpghockey/config.js` (title, logo,
 divisions, defaults, `ourTeam`, `crossLink`, `home`), imported in the app as `@site`, and `sites/wpghockey/public/`
@@ -190,7 +191,7 @@ hit `/refresh?key=testkey&league=<id|directory>` (runs that job now) or `league=
 - React version deployed Dec 6, 2026 (replaced the single-file version; existing KV data carried over).
 - Retiring the Winterhawks site (Dec 8, 2026): the user deletes the `winterhawks-u15-a2-nbc` Worker (and
   optionally its queue and KV namespace `bdccb2d4…`), adds proxied placeholder DNS records and the Redirect
-  Rules (README, "Old addresses"). Its logo files were removed with `sites/winterhawks/` (in git history).
+  Rules (README, "Old addresses and other subdomains"). Its logo files were removed with `sites/winterhawks/` (in git history).
 - wpghockey's icon PNGs were
   rendered from `logo.svg` with `sharp` (already in node_modules via a dependency): the puck centred on a navy
   square, about 70% wide, and larger in `favicon-32.png` so it reads at 32px.
