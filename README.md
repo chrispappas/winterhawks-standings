@@ -46,6 +46,7 @@ index.html                 Page shell (title, icons). Vite builds the app into i
 sites/                     Site settings (just wpghockey now; the setup allows more than one):
   wpghockey/config.js        title, logo, divisions shown, default team, footer link, home page on/off
   wpghockey/public/          logo, icons, manifest, seed data (copied into the build)
+  wpghockey/logo-inkscape.svg  the logo's Inkscape source (editable perspective effects); not served
 src/                       The app:
   main.jsx                 Starts React and loads the two stylesheets.
   App.jsx                  Header + loading/error states + footer.
@@ -82,6 +83,7 @@ src/                       The app:
   assets/ice.svg           The ice background tile (made by scripts/make-ice.mjs).
 scripts/seed.mjs           Rebuilds the seed data from the live site (npm run seed).
 scripts/make-ice.mjs       Redraws the ice background, src/assets/ice.svg (node scripts/make-ice.mjs).
+scripts/make-icons.mjs     Rebuilds the tab and home-screen icons from logo.svg (npm run icons).
 worker/                    The Cloudflare Worker:
   index.js                 Starts a refresh every hour (7am to 1am), runs queued jobs, serves the data.
   refresh.js               The refresh jobs (one for the division lists + schedule, one per division).
