@@ -1,10 +1,14 @@
 import { AUTHOR, REPO_URL, SOURCE_URL } from '../lib/constants.js';
 import { groupLeagues } from '../lib/leagues.js';
+import { readStored } from '../hooks/storage.js';
 import { buildPath } from '../lib/route.js';
 import NavLink from './NavLink.jsx';
 import SocialLinks from './SocialLinks.jsx';
 
 const SCHEDULE_URL = 'https://www.hockeywinnipeg.ca/a-male-team-schedules';
+
+/** A division's address, with the team last viewed there on this device if there is one. */
+const leaguePath = (id) => buildPath(id, readStored(`team:${id}`));
 
 /**
  * The home page at / (sites with `home: true`): what the site is, where the data comes from, who made it, and
@@ -19,7 +23,7 @@ export default function Home({ leagues, lastLeague, navigate }) {
           Made to be quick to check on a phone at the rink.
         </p>
         {lastLeague && (
-          <NavLink className="resume" to={buildPath(lastLeague.id)} navigate={navigate}>
+          <NavLink className="resume" to={leaguePath(lastLeague.id)} navigate={navigate}>
             Back to {lastLeague.name} <span aria-hidden="true">→</span>
           </NavLink>
         )}
@@ -33,7 +37,7 @@ export default function Home({ leagues, lastLeague, navigate }) {
               <span className="division-age">{group.label}</span>
               <div className="division-links">
                 {group.leagues.map((league) => (
-                  <NavLink key={league.id} to={buildPath(league.id)} navigate={navigate}>
+                  <NavLink key={league.id} to={leaguePath(league.id)} navigate={navigate}>
                     {league.name.replace(/^U\d+\s*/i, '')}
                   </NavLink>
                 ))}
@@ -54,8 +58,8 @@ export default function Home({ leagues, lastLeague, navigate }) {
         </p>
         <p>
           Every team has its own address, like <code>wpghockey.ca/u15-a2-nbc/winterhawks-white</code>, so you can
-          bookmark it or send it to the rest of the team. Your phone also remembers the last division and team you
-          looked at.
+          bookmark it or send it to the rest of the team. Your phone also remembers the last division you looked at,
+          and the last team in each division, so the links here take you straight back to them.
         </p>
       </section>
 

@@ -22,14 +22,16 @@ export default function Dashboard({ league, title, data, teamFromPath, pathFor, 
   const team = chooseTeam(teams, { fromPath: teamFromPath, stored: readStored(storageKey), fallback: site.defaultTeam });
   const [tab, setTab] = useState('games');
 
-  // Keep the address showing exactly what's on screen (/u15-a2-nbc/winterhawks-white), so it can be bookmarked.
+  // Keep the address showing exactly what's on screen (/u15-a2-nbc/winterhawks-white), so it can be bookmarked,
+  // and remember this division and team, however they were reached (picker, link or typed address).
   useEffect(() => {
     navigate(pathFor(team), { replace: true });
     document.title = `${team} · ${title}`;
-  }, [navigate, pathFor, team, title]);
+    store('league', league.id);
+    store(storageKey, team);
+  }, [navigate, pathFor, team, title, league.id, storageKey]);
 
   function selectTeam(name) {
-    store(storageKey, name);
     navigate(pathFor(name));
   }
 
