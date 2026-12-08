@@ -245,7 +245,7 @@ select:disabled {
 .record {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 15px;
 }
 
 .record-value {
@@ -258,6 +258,13 @@ select:disabled {
 .rank {
   color: var(--muted);
   font-size: 0.95rem;
+  line-height: 1.2; /* tighter when "4th place" and "of 11 teams" sit on two lines */
+}
+
+@media (max-width: 480px) {
+  .rank {
+    font-size: 0.875rem;
+  }
 }
 
 .nowrap {
