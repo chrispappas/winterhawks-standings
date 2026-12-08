@@ -5,7 +5,7 @@ const DEFAULT_LEAGUE = 'u15-a2-nbc'; // what the old /data.json address serves
 async function fetchPage(url) {
   const res = await fetch(url, {
     headers: {
-      'User-Agent': `wpghockey-standings (parent-run mirror; reads each page once every ${CYCLE_HOURS} hours)`,
+      'User-Agent': `wpghockey-standings (parent-run mirror; reads each page at most once every ${CYCLE_HOURS === 1 ? 'hour' : `${CYCLE_HOURS} hours`}, daytime only)`,
       Accept: 'text/html',
     },
   });
@@ -59,7 +59,7 @@ async function run(job, env, { queueDivisions = true } = {}) {
 const log = (r) => (r.ok ? console.log('refresh ok', JSON.stringify(r)) : console.error(`refresh ${r.job} failed:`, r.error));
 
 export default {
-  // Cron trigger (see wrangler.toml): every 3 hours, start a refresh cycle.
+  // Cron trigger (see wrangler.toml): every hour from 7am to 1am Winnipeg time, start a refresh cycle.
   async scheduled(_event, env) {
     await env.JOBS.send({ job: DIRECTORY });
   },

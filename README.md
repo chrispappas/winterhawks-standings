@@ -83,7 +83,7 @@ src/                       The app, shared by both sites:
 scripts/seed.mjs           Rebuilds both sites' seed data from the live site (npm run seed).
 scripts/make-ice.mjs       Redraws the ice background, src/assets/ice.svg (node scripts/make-ice.mjs).
 worker/                    The Cloudflare Worker, shared by both sites:
-  index.js                 Starts a refresh every 3 hours, runs queued jobs, serves the data.
+  index.js                 Starts a refresh every hour (7am to 1am), runs queued jobs, serves the data.
   refresh.js               The refresh jobs (one for the division lists + schedule, one per division).
   divisions.js             Reads Hockey Winnipeg's lists of divisions.
   parse.js                 Reads a division's standings/results page into JSON.
@@ -104,8 +104,8 @@ Common edits:
 
 ## How the data stays fresh
 
-- Each site has its own Worker and storage, running the same code. Every 3 hours (00:00, 03:00 … 21:00 UTC)
-  each Worker's cron starts a refresh. The work is split into small jobs
+- Each site has its own Worker and storage, running the same code. Every hour from 7am to 1am Winnipeg time
+  (`0 0-6,12-23 * * *`, in UTC) each Worker's cron starts a refresh; nothing runs overnight. The work is split into small jobs
   that go through a Cloudflare Queue, one at a time, so each stays inside the free plan's CPU limit:
   - first, the two division lists and https://www.hockeywinnipeg.ca/a-male-team-schedules (upcoming games)
   - then one job per division, 10 seconds apart, each reading that division's standings/results page

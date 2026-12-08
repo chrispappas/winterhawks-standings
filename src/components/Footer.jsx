@@ -7,7 +7,7 @@ export default function Footer({ sourceUrl = SOURCE_URL, homePath, navigate }) {
     <footer>
       <p>
         {/* prettier-ignore */}
-        Unofficial, parent-run site. Scores and standings are copied from the <a href={sourceUrl}>Hockey Winnipeg website</a> every 3 hours. Check there for the official record and any game changes.
+        Unofficial, parent-run site. Scores and standings are copied from the <a href={sourceUrl}>Hockey Winnipeg website</a> every hour from 7am to 1am. Check there for the official record and any game changes.
       </p>
       {site.crossLink && (
         <p>

@@ -2,9 +2,13 @@
 // `fetchPage(url)` function, so tests and scripts/seed.mjs can run them without Cloudflare.
 //
 // Stored keys:
-//   index            {"updated", "leagues": [{ id, name, group, url }]}    served as /leagues.json
+//   index            {"updated", "leagues": [{ id, name, group, url }], "schedule_checked": { <schedule page>: time }}
+//                    served as /leagues.json; schedule_checked is when each schedule page was last read OK
 //   div:<id>         one division's standings and games                   served as /data/<id>.json
-//   schedule:<id>    that division's raw schedule rows, for its next refresh
+//   schedule:<id>    that division's raw schedule rows, for its next refresh; `updated` is when they last changed
+//
+// The free plan allows 1,000 storage writes a day (both sites together). A division's schedule rows are written
+// only when they change, so a refresh cycle costs about one write per division plus the index.
 //
 // Two kinds of job. "directory" re-reads the division lists and the schedule page. Each division's own job
 // reads its results page and its stored schedule rows. Each job runs as its own Worker invocation (a queue
@@ -15,7 +19,9 @@ import { groupScheduleRows, mergeSchedule, parseSchedule, scheduleFromGames } fr
 
 // Every CYCLE_HOURS the cron queues the directory job; when it finishes, it queues one job per division,
 // DIVISION_SPACING_SECONDS apart, so hockeywinnipeg.ca sees one page request at a time.
-export const CYCLE_HOURS = 3; // keep in step with the cron in wrangler.toml / wrangler.multi.toml
+// The cron (wrangler.toml, wrangler.wpghockey.toml) runs every hour from 7am to 1am Winnipeg time; keep the
+// footer, the home page, the README and CLAUDE.md in step with it.
+export const CYCLE_HOURS = 1;
 export const DIVISION_SPACING_SECONDS = 10;
 const SCHEDULE_STALE_HOURS = 24;
 
@@ -46,6 +52,8 @@ export async function refreshDirectory({ store, fetchPage, now = new Date(), onl
   );
 
   let scheduled = 0;
+  let changed = 0;
+  const checked = { ...previous?.schedule_checked };
   for (const [i, source] of SOURCES.entries()) {
     const [list, schedule] = [pages[2 * i], pages[2 * i + 1]];
     try {
@@ -63,12 +71,14 @@ export async function refreshDirectory({ store, fetchPage, now = new Date(), onl
       if (schedule.status === 'rejected') throw schedule.reason;
       for (const [division, html] of Object.entries(groupScheduleRows(schedule.value))) {
         if (!wanted(divisionId(division))) continue;
-        await store.put(
-          `schedule:${divisionId(division)}`,
-          JSON.stringify({ updated: now.toISOString(), source: source.schedule, html }),
-        );
         scheduled++;
+        const key = `schedule:${divisionId(division)}`;
+        const old = await readJson(store, key);
+        if (old?.html === html && old.source === source.schedule) continue; // unchanged: save a write
+        await store.put(key, JSON.stringify({ updated: now.toISOString(), source: source.schedule, html }));
+        changed++;
       }
+      checked[source.schedule] = now.toISOString();
     } catch (e) {
       warnings.push(`${source.group} schedule not updated: ${e.message}`);
     }
@@ -79,8 +89,11 @@ export async function refreshDirectory({ store, fetchPage, now = new Date(), onl
     if (!unique.some((l) => l.id === id)) warnings.push(`Division "${id}" is not in Hockey Winnipeg's lists`);
   }
   if (!unique.length) throw new Error('No divisions to refresh; keeping the last good list');
-  await store.put('index', JSON.stringify({ updated: now.toISOString(), leagues: sortLeagues(unique) }));
-  return { job: DIRECTORY, leagues: unique.length, schedules: scheduled, warnings };
+  await store.put(
+    'index',
+    JSON.stringify({ updated: now.toISOString(), leagues: sortLeagues(unique), schedule_checked: checked }),
+  );
+  return { job: DIRECTORY, leagues: unique.length, schedules: scheduled, schedulesChanged: changed, warnings };
 }
 
 /**
@@ -102,6 +115,8 @@ export async function refreshDivision(id, { store, fetchPage, now = new Date() }
   }
 
   const stored = await readJson(store, `schedule:${id}`);
+  // When the schedule page was last read OK (the rows themselves are only rewritten when they change).
+  const scheduleChecked = stored && (index.schedule_checked?.[stored.source] || stored.updated);
   let schedule = [];
   if (stored) {
     try {
@@ -110,8 +125,8 @@ export async function refreshDivision(id, { store, fetchPage, now = new Date() }
       schedule = scheduleFromGames(previous?.games || []);
       data.warnings.push(`Schedule not used: ${e.message}`);
     }
-    if ((now - new Date(stored.updated)) / 36e5 > SCHEDULE_STALE_HOURS) {
-      data.warnings.push(`Schedule last updated ${stored.updated}`);
+    if ((now - new Date(scheduleChecked)) / 36e5 > SCHEDULE_STALE_HOURS) {
+      data.warnings.push(`Schedule last read ${scheduleChecked}`);
     }
   }
   data.games = mergeSchedule(data.games, schedule);
@@ -133,7 +148,7 @@ export async function refreshDivision(id, { store, fetchPage, now = new Date() }
     warnings: [...new Set(data.warnings)],
     updated: now.toISOString(),
     source: league.url,
-    ...(stored ? { schedule_source: stored.source, schedule_updated: stored.updated } : {}),
+    ...(stored ? { schedule_source: stored.source, schedule_updated: scheduleChecked } : {}),
   };
   // Only reached when the results page parsed, so a bad scrape never overwrites good data.
   await store.put(`div:${id}`, JSON.stringify(out));
