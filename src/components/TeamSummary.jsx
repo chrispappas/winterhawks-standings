@@ -1,8 +1,9 @@
 import { FORM_GAMES } from '../lib/constants.js';
 import { ordinal } from '../lib/format.js';
+import StarIcon from './StarIcon.jsx';
 
-/** The big record card: W-L-T, rank, points / games / goals, recent form. */
-export default function TeamSummary({ standing, rank, total, form }) {
+/** The big record card: W-L-T, rank, points / games / goals, recent form, and a star to save the team. */
+export default function TeamSummary({ standing, rank, total, form, starred, onToggleStar }) {
   const record = `${standing.w}-${standing.l}-${standing.t}${standing.otl ? '-' + standing.otl : ''}`;
   const stats = [
     ['Pts', standing.pts],
@@ -16,6 +17,16 @@ export default function TeamSummary({ standing, rank, total, form }) {
       <div className="record">
         <span className="record-value">{record}</span>
         <span className="rank">{`${ordinal(rank)} place of ${total} teams`}</span>
+        <button
+          type="button"
+          className={starred ? 'star-button starred' : 'star-button'}
+          aria-pressed={starred}
+          aria-label={starred ? `Unstar ${standing.team}` : `Star ${standing.team}`}
+          title={starred ? 'Starred: tap to remove from the links at the top' : 'Star this team for a quick link at the top'}
+          onClick={onToggleStar}
+        >
+          <StarIcon filled={starred} size={22} />
+        </button>
       </div>
 
       <div className="stats">

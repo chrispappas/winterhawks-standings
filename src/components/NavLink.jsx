@@ -2,7 +2,7 @@
  * A link to another page of this site (`to`, e.g. "/" or "/u11-a1") that switches pages in place. Opened in a
  * new tab or window (Ctrl/Cmd/Shift-click, middle click) it's a normal link.
  */
-export default function NavLink({ to, navigate, className, children }) {
+export default function NavLink({ to, navigate, className, current = false, children }) {
   function onClick(e) {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
     e.preventDefault();
@@ -10,7 +10,7 @@ export default function NavLink({ to, navigate, className, children }) {
     window.scrollTo({ top: 0 });
   }
   return (
-    <a className={className} href={to} onClick={onClick}>
+    <a className={className} href={to} onClick={onClick} aria-current={current ? 'page' : undefined}>
       {children}
     </a>
   );
