@@ -25,6 +25,19 @@ export const CYCLE_HOURS = 1;
 export const DIVISION_SPACING_SECONDS = 10;
 const SCHEDULE_STALE_HOURS = 24;
 
+// A cycle starts on the hour and is done a few minutes later (the directory job, then ~31 division jobs
+// DIVISION_SPACING_SECONDS apart, about 5 minutes). Browsers and Cloudflare's cache keep the data until
+// this many minutes past the next hour, so they pick up each cycle's results once it is finished.
+export const CYCLE_DONE_MINUTE = 10;
+
+/** Seconds from `now` until CYCLE_DONE_MINUTE past the hour (the next one, if that's already passed). */
+export function secondsUntilCycleDone(now) {
+  const done = new Date(now);
+  done.setUTCMinutes(CYCLE_DONE_MINUTE, 0, 0);
+  if (done <= now) done.setUTCHours(done.getUTCHours() + 1);
+  return Math.ceil((done - now) / 1000);
+}
+
 export const DIRECTORY = 'directory';
 
 const readJson = async (store, key) => JSON.parse((await store.get(key)) || 'null');

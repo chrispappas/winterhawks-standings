@@ -5,7 +5,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { divisionId, parseDivisionList, sortLeagues } from '../worker/divisions.js';
 import { parsePage } from '../worker/parse.js';
-import { DIRECTORY, DIVISION_SPACING_SECONDS, divisionMessages, refreshDirectory, refreshDivision } from '../worker/refresh.js';
+import {
+  DIRECTORY,
+  DIVISION_SPACING_SECONDS,
+  divisionMessages,
+  refreshDirectory,
+  refreshDivision,
+  secondsUntilCycleDone,
+} from '../worker/refresh.js';
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 const SITE = 'https://www.hockeywinnipeg.ca/';
@@ -150,4 +157,13 @@ test('division job: female divisions have no schedule; standings-only pages are 
   await assert.rejects(refreshDivision('u11-a1', broken.deps), /results table is missing/);
   assert.equal(broken.memory.get('div:u11-a1'), good, 'last good data kept');
   await assert.rejects(refreshDivision('nope', deps), /Unknown league/);
+});
+
+test('data is cached until 10 minutes past the next hour', () => {
+  const at = (iso) => secondsUntilCycleDone(new Date(iso));
+  assert.equal(at('2026-12-08T14:00:00Z'), 10 * 60); // a cycle is just starting: wait for it to finish
+  assert.equal(at('2026-12-08T14:09:30Z'), 30);
+  assert.equal(at('2026-12-08T14:10:00Z'), 60 * 60); // this cycle is done: keep until the next one is
+  assert.equal(at('2026-12-08T14:45:00Z'), 25 * 60);
+  assert.equal(at('2026-12-08T23:30:00Z'), 40 * 60); // across midnight UTC
 });

@@ -1,4 +1,4 @@
-import { CYCLE_HOURS, DIRECTORY, divisionMessages, runJob } from './refresh.js';
+import { CYCLE_HOURS, DIRECTORY, divisionMessages, runJob, secondsUntilCycleDone } from './refresh.js';
 
 const DEFAULT_LEAGUE = 'u15-a2-nbc'; // what the old /data.json address serves
 
@@ -30,10 +30,57 @@ function kvStore(env) {
   };
 }
 
-const json = (body) =>
-  new Response(body, {
-    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=300' },
-  });
+// The data only changes during each hourly refresh, so browsers and Cloudflare's cache (caches.default, per
+// data centre) may keep it until that refresh is done (secondsUntilCycleDone). A cache hit costs no KV read
+// and answers in a few milliseconds. The ETag lets a browser that checks again get a bodiless 304.
+// caches.default does nothing on the workers.dev address; it works on wpghockey.ca.
+const cacheControl = () => `public, max-age=${secondsUntilCycleDone(new Date())}`;
+
+async function etagFor(body) {
+  const digest = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(body));
+  const hex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return `"${hex.slice(0, 16)}"`;
+}
+
+/** Serves `key` from the store as JSON, through Cloudflare's cache. */
+async function serveJson(request, ctx, store, key) {
+  const url = new URL(request.url);
+  const cacheKey = new Request(url.origin + url.pathname); // the query string doesn't change the data
+  const cache = caches.default;
+
+  // match() answers If-None-Match by itself (a 304 when the browser already has this version).
+  let res = await cache.match(new Request(cacheKey, { headers: request.headers }));
+  if (!res) {
+    const body = await store.get(key);
+    if (!body) return new Response('Not found', { status: 404 });
+    res = new Response(body, {
+      headers: {
+        'content-type': 'application/json; charset=utf-8',
+        'cache-control': cacheControl(),
+        etag: await etagFor(body),
+      },
+    });
+    ctx.waitUntil(cache.put(cacheKey, res.clone()));
+    if (request.headers.get('if-none-match') === res.headers.get('etag')) {
+      res = new Response(null, { status: 304, headers: res.headers });
+    }
+  }
+  // A cached copy still carries the max-age from when it was stored: give the browser the time left now.
+  res = new Response(res.body, res);
+  res.headers.set('cache-control', cacheControl());
+  return res;
+}
+
+/**
+ * After a manual refresh, forgets the cached copies of what that job changed, so the new data shows at once.
+ * This only clears this data centre's cache (where the /refresh request landed, usually the same one local
+ * visitors use); other data centres and browsers that already have the file keep it until :10 past the hour.
+ */
+async function forgetCached(origin, job) {
+  const paths = job === DIRECTORY ? ['/leagues.json'] : [`/data/${job}.json`, ...(job === DEFAULT_LEAGUE ? ['/data.json'] : [])];
+  await Promise.all(paths.map((path) => caches.default.delete(new Request(origin + path))));
+  return paths;
+}
 
 // LEAGUES (a wrangler.toml var, e.g. "u15-a2-nbc") limits a site to some divisions; unset means all.
 const onlyLeagues = (env) => (env.LEAGUES ? env.LEAGUES.split(',').map((s) => s.trim()).filter(Boolean) : null);
@@ -73,24 +120,23 @@ export default {
     }
   },
 
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const store = kvStore(env);
 
     if (url.pathname === '/leagues.json') {
-      const index = await store.get('index');
-      return index ? json(index) : new Response('Not found', { status: 404 });
+      return serveJson(request, ctx, store, 'index');
     }
 
     const data = /^\/data\/([a-z0-9-]+)\.json$/.exec(url.pathname);
     if (data || url.pathname === '/data.json') {
-      const stored = await store.get(`div:${data ? data[1] : DEFAULT_LEAGUE}`);
-      return stored ? json(stored) : new Response('Not found', { status: 404 });
+      return serveJson(request, ctx, store, `div:${data ? data[1] : DEFAULT_LEAGUE}`);
     }
 
     // Manual refresh: /refresh?key=<REFRESH_KEY secret>&league=<id | directory | all>. Disabled unless the
     // secret is set. An id or "directory" runs that one job now and shows the result; "all" starts a full
-    // cycle through the queue, the same as the cron (results in `wrangler tail`).
+    // cycle through the queue, the same as the cron (results in `wrangler tail`). A single job that works
+    // clears this data centre's cached copy of what it changed (forgetCached).
     if (url.pathname === '/refresh') {
       if (!env.REFRESH_KEY || url.searchParams.get('key') !== env.REFRESH_KEY) {
         return new Response('Not found', { status: 404 });
@@ -101,6 +147,7 @@ export default {
         return Response.json({ ok: true, queued: DIRECTORY });
       }
       const result = await run(league, env, { queueDivisions: false });
+      if (result.ok) result.cache_cleared = await forgetCached(url.origin, league);
       return Response.json(result, { status: result.ok ? 200 : 502 });
     }
 

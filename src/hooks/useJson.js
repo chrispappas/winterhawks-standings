@@ -10,7 +10,7 @@ export function useJson(url) {
   useEffect(() => {
     if (!url) return undefined;
     let cancelled = false;
-    fetch(url, { cache: 'no-cache' })
+    fetch(url)
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();
