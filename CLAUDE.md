@@ -52,10 +52,15 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
 - **Manitoba is permanently UTC-5, no daylight saving** (user, Dec 2026). Use the fixed `UTC_OFFSET_HOURS` in
   `src/lib/constants.js`, not `Intl`/`America/Winnipeg`: older tz data still has a UTC-6 winter. Functions
   in `src/lib/` take `now` as an argument so they stay testable.
+- **Home page at `/` on wpghockey** (`home: true` in its config; user, Dec 7, 2026): `src/components/Home.jsx`
+  describes the site, the data source, the user and how it was built with Claude, and links every division
+  (grouped by age) plus "Back to <last division>" if one is remembered. `/` no longer jumps to a division
+  there; the header title and a footer "About this site" link go home. Winterhawks has `home: false` and is
+  unchanged (`/` opens Winterhawks White). The "About me" text is the user's own words (Dec 7, 2026): don't reword it.
 - **The address is the selection** (`src/lib/route.js`, `useRoute`): `/<division id>/<team slug>` on wpghockey
   (`/u15-a2-nbc/winterhawks-white`), just `/<team slug>` on a one-division site like Winterhawks
   (`/winterhawks-white`; no division picker there). Division ids and team slugs use the same rule ("U15 A2 -
-  NBC" -> `u15-a2-nbc`). Division: address, then `localStorage` `league`, then the site's `defaultLeague`,
+  NBC" -> `u15-a2-nbc`). Division (a site with a home page shows it at `/` instead): address, then `localStorage` `league`, then the site's `defaultLeague`,
   then the first in the list. Team (remembered per division, `team:<id>`): address, saved, the site's
   `defaultTeam`, then the first alphabetically. Matching is by slug, so case and punctuation don't matter.
   Picking adds a history entry (Back works); the app then corrects the address to the canonical form without
@@ -168,7 +173,11 @@ hit `/refresh?key=testkey&league=<id|directory>` (runs that job now) or `league=
   the repo). They may want to confirm with the association that using it is fine. wpghockey's puck icons were
   drawn with Pillow.
 - GitHub: https://github.com/chrispappas/wpghockey-standings (public). Pushes to `main` test and deploy via
-  `.github/workflows/deploy.yml`; pull requests only test.
+  `.github/workflows/deploy.yml`; pull requests test, then get Cloudflare **Previews** of both sites
+  (`wrangler preview --name pr-<n>`, open beta, Wrangler 4.135+), linked in a bot comment and deleted on close
+  (set up Dec 7, 2026). Previews don't inherit bindings/vars: each wrangler file's `[previews]` block repeats
+  `DATA` (the production KV, read only) and `LEAGUES`. No cron, queue consumer or `REFRESH_KEY` in previews, so
+  they never write KV; keep it that way. Account workers.dev subdomain: `nexventures`.
 
 ## Backlog (none started)
 

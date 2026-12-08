@@ -5,7 +5,8 @@ Simple, phone-friendly views of Hockey Winnipeg standings and game results. One 
 - **https://winterhawks.wpghockey.ca**: U15 A2 NBC only, with Winterhawks branding; opens on Winterhawks White.
   Its footer links to the other site.
 - **https://wpghockey.ca**: every A division (U9 to U18, male and female), with a division picker
-  and no club branding.
+  and no club branding. Its home page (`/`) explains the site, where the data comes from and how it was
+  built, and links to every division.
 
 Built with React + Vite, hosted on Cloudflare. Unofficial and parent-run.
 
@@ -46,6 +47,8 @@ src/                       The app, shared by both sites:
   components/              Small pieces of the page, one job each:
     Dashboard.jsx            picks the team, holds the Games/Standings tab
     Header.jsx  Footer.jsx  StaleBanner.jsx
+    Home.jsx                 the home page at / (wpghockey only; edit its text here)
+    NavLink.jsx              link that switches pages without reloading
     LeaguePicker.jsx  TeamPicker.jsx  TeamSummary.jsx  Tabs.jsx
     GamesView.jsx  GameList.jsx  GameRow.jsx
     StandingsTable.jsx
@@ -77,7 +80,8 @@ wrangler.wpghockey.toml    The same for wpghockey.
 Common edits:
 
 - **Colours, corner roundness, page width:** `src/styles/theme.css`
-- **Site title, logo, divisions, default team, footer link:** `sites/<site>/config.js` (if you change the
+- **Home page text (about, data source, how it was built):** `src/components/Home.jsx`
+- **Site title, logo, divisions, default team, footer link, home page on/off:** `sites/<site>/config.js` (if you change the
   Winterhawks divisions, change `LEAGUES` in `wrangler.toml` to match; the tests check)
 - **Short names for phones ("WH"), how many upcoming games show, "stale data" warning time:**
   `src/lib/constants.js`
@@ -124,6 +128,20 @@ secrets (Settings > Secrets and variables > Actions):
 - `CLOUDFLARE_ACCOUNT_ID`: shown by `npx wrangler whoami`.
 - `CLOUDFLARE_API_TOKEN`: create at https://dash.cloudflare.com/profile/api-tokens with the
   **Edit Cloudflare Workers** template (limit it to your account and zone).
+
+### Previews of pull requests
+
+Every pull request (from this repo, not forks) also gets a preview of both sites, so you can try a change on
+your phone before merging. A comment on the PR links them, and they update on every push:
+
+- `https://pr-<number>-wpghockey-standings.nexventures.workers.dev`
+- `https://pr-<number>-winterhawks-u15-a2-nbc.nexventures.workers.dev`
+
+Previews show the live data but never refresh it (no cron, no queue, no `/refresh`), and search engines are
+told not to index them. They're deleted when the PR is merged or closed. The settings are the `[previews]`
+block at the bottom of each wrangler file. To make one by hand from your computer:
+`npm run build && npx wrangler preview --name my-test` (add `--config wrangler.wpghockey.toml` for wpghockey;
+delete it with `npx wrangler preview delete --name my-test`).
 
 To deploy by hand from your computer instead:
 

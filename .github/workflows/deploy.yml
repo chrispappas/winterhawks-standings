@@ -1,11 +1,13 @@
 # Tests pull requests and pushes to main; when main passes, deploys both sites (npm run deploy).
-# Needs two repository secrets: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (see README).
+# Each pull request also gets a preview of both sites (wrangler preview), linked in a PR comment and deleted
+# when the PR closes. Needs two repository secrets: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (see README).
 name: Test and deploy
 
 on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, closed] # closed: delete the PR's previews
   workflow_dispatch:
 
 concurrency:
@@ -14,6 +16,7 @@ concurrency:
 
 jobs:
   test:
+    if: github.event.action != 'closed'
     runs-on: ubuntu-latest
     steps:
       # actions/checkout can't fetch SHA-256 repositories yet, so fetch the commit directly (the repo is public).
@@ -48,5 +51,83 @@ jobs:
       - run: npm ci
       - run: npm run deploy
         env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+  # A preview of both sites for each pull request: pr-<number>-<worker>.<account>.workers.dev, updated on every
+  # push to the PR. Previews read the live data but never refresh it (see [previews] in the wrangler files).
+  # Skipped for pull requests from forks, which can't use the repository secrets.
+  preview:
+    needs: test
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write # to comment the preview links
+    steps:
+      # actions/checkout can't fetch SHA-256 repositories yet, so fetch the commit directly (the repo is public).
+      - name: Check out (SHA-256 repo)
+        run: |
+          git init -q --object-format=sha256 .
+          git fetch -q --depth 1 "https://github.com/${{ github.repository }}" "${{ github.sha }}"
+          git checkout -q FETCH_HEAD
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Upload previews
+        id: previews
+        # --json still prints the asset upload lines first, so keep only the JSON (from the first "{" line on).
+        run: |
+          preview() {
+            npx wrangler preview "$@" --name "$NAME" --json > preview.out || { cat preview.out >&2; exit 1; }
+            # No address means preview_urls is off for that Worker (it takes effect at its next deploy from main).
+            sed -n '/^{/,$p' preview.out | jq -er '.preview.urls[0] // "no preview address yet (preview_urls applies after the next deploy)"' \
+              || { cat preview.out >&2; exit 1; }
+          }
+          winterhawks=$(preview) # a failed assignment stops the step (bash -e)
+          wpghockey=$(preview --config wrangler.wpghockey.toml)
+          echo "winterhawks=$winterhawks" >> "$GITHUB_OUTPUT"
+          echo "wpghockey=$wpghockey" >> "$GITHUB_OUTPUT"
+        env:
+          NAME: pr-${{ github.event.pull_request.number }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Comment the preview links
+        run: |
+          gh pr comment "${{ github.event.pull_request.number }}" --repo "${{ github.repository }}" \
+            --edit-last --create-if-none --body "**Previews** (updated for ${HEAD_SHA:0:7}; live data, no refreshes)
+
+          - wpghockey: ${{ steps.previews.outputs.wpghockey }}
+          - Winterhawks: ${{ steps.previews.outputs.winterhawks }}"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+
+  # When a pull request closes (merged or not), delete its previews.
+  delete-preview:
+    if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      # wrangler needs the config files to know which Workers the previews belong to.
+      - name: Check out (SHA-256 repo)
+        run: |
+          git init -q --object-format=sha256 .
+          git fetch -q --depth 1 "https://github.com/${{ github.repository }}" "${{ github.event.pull_request.base.sha }}"
+          git checkout -q FETCH_HEAD
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # "|| true": a preview that was never created (e.g. the PR closed before it finished) isn't an error.
+      - name: Delete previews
+        run: |
+          npx wrangler preview delete --name "$NAME" --skip-confirmation || true
+          npx wrangler preview delete --config wrangler.wpghockey.toml --name "$NAME" --skip-confirmation || true
+        env:
+          NAME: pr-${{ github.event.pull_request.number }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
