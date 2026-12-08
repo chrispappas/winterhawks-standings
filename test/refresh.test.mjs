@@ -67,15 +67,32 @@ test('after the directory job, every division is queued once, spaced out', () =>
 test('directory job stores the division list and each division\'s schedule rows', async () => {
   const { memory, deps } = setup();
   const r = await refreshDirectory(deps);
-  assert.deepEqual(r, { job: DIRECTORY, leagues: 29, schedules: 3, warnings: [] });
+  assert.deepEqual(r, { job: DIRECTORY, leagues: 29, schedules: 3, schedulesChanged: 3, warnings: [] });
   assert.equal(get(memory, 'index').leagues.length, 29);
   assert.ok(get(memory, 'schedule:u15-a2-nbc').html.includes('Winterhawks White'));
+});
+
+test('directory job only rewrites schedule rows that changed, but records that the page was read', async () => {
+  const { memory, deps } = setup();
+  await refreshDirectory(deps);
+  const before = memory.get('schedule:u15-a2-nbc');
+  const later = { ...deps, now: new Date('2026-12-08T19:00:00Z') };
+  const r = await refreshDirectory(later);
+  assert.equal(r.schedules, 3);
+  assert.equal(r.schedulesChanged, 0, 'nothing changed, nothing written');
+  assert.equal(memory.get('schedule:u15-a2-nbc'), before);
+  assert.deepEqual(get(memory, 'index').schedule_checked, { [`${SITE}a-male-team-schedules`]: '2026-12-08T19:00:00.000Z' });
+
+  // Two days after the rows last changed, but the page was read just now: no stale-schedule warning.
+  const div = await refreshDivision('u15-a2-nbc', later);
+  assert.deepEqual(div.warnings, []);
+  assert.equal(get(memory, 'div:u15-a2-nbc').schedule_updated, '2026-12-08T19:00:00.000Z');
 });
 
 test('directory job can be limited to some divisions', async () => {
   const { memory, deps } = setup();
   const r = await refreshDirectory({ ...deps, only: ['u15-a2-nbc'] });
-  assert.deepEqual(r, { job: DIRECTORY, leagues: 1, schedules: 1, warnings: [] });
+  assert.deepEqual(r, { job: DIRECTORY, leagues: 1, schedules: 1, schedulesChanged: 1, warnings: [] });
   assert.deepEqual(get(memory, 'index').leagues.map((l) => l.id), ['u15-a2-nbc']);
   assert.ok(!memory.has('schedule:u15-a2'), 'other divisions\' schedules not stored');
   const missing = await refreshDirectory({ ...deps, only: ['u15-a2-nbc', 'u99-z1'] });
@@ -93,6 +110,15 @@ test('directory job keeps the last good list and schedule when a page fails', as
   assert.equal(r.leagues, 29, 'female divisions kept from the last list');
   assert.equal(r.warnings.length, 2);
   assert.equal(broken.memory.get('schedule:u15-a2-nbc'), before);
+  const checked = get(broken.memory, 'index').schedule_checked;
+  assert.deepEqual(checked, get(memory, 'index').schedule_checked, 'failed read leaves the last good read time');
+
+  // A day and more later, still failing: the division job warns that the schedule is old.
+  const dayLater = { ...broken.deps, now: new Date('2026-12-07T20:00:00Z') };
+  await refreshDirectory(dayLater);
+  broken.memory.set('div:u15-a2-nbc', null);
+  const div = await refreshDivision('u15-a2-nbc', { ...dayLater, fetchPage: deps.fetchPage });
+  assert.ok(div.warnings.some((w) => /Schedule last read 2026-12-06T19:00/.test(w)));
   await assert.rejects(refreshDirectory(setup({}).deps), /HTTP 404/, 'no list and nothing to fall back on');
 });
 

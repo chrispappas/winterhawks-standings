@@ -71,10 +71,10 @@ export default function Home({ leagues, lastLeague, navigate }) {
           upcoming games. Nothing is typed in by hand.
         </p>
         <p>
-          Every 3 hours the site reads each of those pages once, a few seconds apart so it doesn’t load down their
-          server, and saves a copy. That copy is what you see here, so a score or correction posted on Hockey
-          Winnipeg shows up within 3 hours. If a page can’t be read, the last good copy stays up, and a warning
-          appears if the data is more than a day old.
+          Every hour from 7am to 1am the site reads each of those pages once, a few seconds apart so it doesn’t load
+          down their server, and saves a copy. That copy is what you see here, so a score or correction posted on
+          Hockey Winnipeg shows up within the hour (anything posted overnight shows up just after 7am). If a page
+          can’t be read, the last good copy stays up, and a warning appears if the data is more than a day old.
         </p>
         <p>
           Hockey Winnipeg’s site is the official record; check there for game changes. A few divisions don’t post

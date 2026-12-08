@@ -41,14 +41,18 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
   `--ice-opacity` in `theme.css`. A faded rink drawing behind it was tried and rejected.
 - **CSS in separate files.** `src/styles/theme.css` holds every colour and size as a variable; `app.css` only
   uses those. `--radius-control` (12px) for picker and tab bar, `--radius` (14px) for cards, lists, table.
-- **Refresh every 3 hours** (`0 */3 * * *` UTC), the user's choice, to be polite to the source; the Worker
-  sends an honest User-Agent. The cron must never run more often than hourly (user, Dec 2026); ask before
-  changing it. Doing all ~31 pages in one invocation would exceed the Workers free-plan 10 ms CPU limit, so the
-  work goes through a **Cloudflare Queue** (`JOBS` binding; free plan allows 10,000 operations/day, we use ~720):
+- **Refresh every hour from 7am to 1am Winnipeg time** (`0 0-6,12-23 * * *` UTC, 19 runs a day; user, Dec 8,
+  2026; it was every 3 hours), nothing overnight; the Worker sends an honest User-Agent. The cron must never run
+  more often than hourly (user, Dec 2026); ask before changing it. **KV free plan: 1,000 writes/day for the
+  whole account.** A cycle writes `index` plus one `div:<id>` per division (~33 across both sites, ~630/day);
+  `schedule:<id>` is written only when its rows change, and the last good schedule-page read is
+  `index.schedule_checked` (that's what the 24 h schedule warning uses). Don't add per-cycle writes without
+  redoing this sum. Doing all ~31 pages in one invocation would exceed the Workers free-plan 10 ms CPU limit, so the
+  work goes through a **Cloudflare Queue** (`JOBS` binding; free plan allows 10,000 operations/day, we use ~1,700):
   the cron queues the "directory" job (both division lists + the schedule page); when it finishes it queues one
   job per division, 10 s apart (`divisionMessages`). The consumer takes one message per invocation, one at a
-  time, no retries. `CYCLE_HOURS` also appears in the footer text, the User-Agent and the README: keep them in
-  step.
+  time, no retries. The schedule also appears in `CYCLE_HOURS`, the footer and home page text, the User-Agent, the
+  README and the `/__scheduled` example below: keep them in step.
 - **Keep last good data.** The parser throws on anything unexpected; the Worker writes KV only after a
   successful parse. KV keys: `index` (division list, served as `/leagues.json`), `div:<id>` (served as
   `/data/<id>.json`; `/data.json` still serves `u15-a2-nbc` for old clients), `schedule:<id>` (that division's raw
@@ -178,7 +182,7 @@ To exercise a Worker locally: `npm run build`, then the `worker` (Winterhawks, p
 `worker:wpghockey` (8788) entry in `.claude/launch.json` (`npx wrangler dev [--config wrangler.wpghockey.toml]
 --local --test-scheduled --var REFRESH_KEY:testkey`);
 hit `/refresh?key=testkey&league=<id|directory>` (runs that job now) or `league=all` /
-`/__scheduled?cron=0+*/3+*+*+*` (queues a full cycle; watch the dev server log).
+`/__scheduled?cron=0+12+*+*+*` (queues a full cycle; watch the dev server log).
 
 ## Open items
 
