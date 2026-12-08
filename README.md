@@ -129,6 +129,20 @@ secrets (Settings > Secrets and variables > Actions):
 - `CLOUDFLARE_API_TOKEN`: create at https://dash.cloudflare.com/profile/api-tokens with the
   **Edit Cloudflare Workers** template (limit it to your account and zone).
 
+### Previews of pull requests
+
+Every pull request (from this repo, not forks) also gets a preview of both sites, so you can try a change on
+your phone before merging. A comment on the PR links them, and they update on every push:
+
+- `https://pr-<number>-wpghockey-standings.nexventures.workers.dev`
+- `https://pr-<number>-winterhawks-u15-a2-nbc.nexventures.workers.dev`
+
+Previews show the live data but never refresh it (no cron, no queue, no `/refresh`), and search engines are
+told not to index them. They're deleted when the PR is merged or closed. The settings are the `[previews]`
+block at the bottom of each wrangler file. To make one by hand from your computer:
+`npm run build && npx wrangler preview --name my-test` (add `--config wrangler.wpghockey.toml` for wpghockey;
+delete it with `npx wrangler preview delete --name my-test`).
+
 To deploy by hand from your computer instead:
 
 ```bash

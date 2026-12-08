@@ -44,3 +44,14 @@ queue = "winterhawks-u15-a2-nbc-jobs"
 max_batch_size = 1   # one job per invocation
 max_concurrency = 1  # one page request to hockeywinnipeg.ca at a time
 max_retries = 0      # a failed job waits for the next cycle
+
+# Pull request previews (`wrangler preview`, run by .github/workflows/deploy.yml): pr-<number>-winterhawks-u15-a2-nbc.<account>.workers.dev.
+# Previews don't inherit bindings or vars from above, so they're listed again here. A preview reads the live
+# data from the same KV namespace but never writes it: it gets no cron, no queue and no REFRESH_KEY secret, so
+# /refresh doesn't exist there.
+[previews]
+vars = { LEAGUES = "u15-a2-nbc" }
+
+[[previews.kv_namespaces]]
+binding = "DATA"
+id = "bdccb2d4c73c4292afd05674bb674533"

@@ -173,7 +173,11 @@ hit `/refresh?key=testkey&league=<id|directory>` (runs that job now) or `league=
   the repo). They may want to confirm with the association that using it is fine. wpghockey's puck icons were
   drawn with Pillow.
 - GitHub: https://github.com/chrispappas/wpghockey-standings (public). Pushes to `main` test and deploy via
-  `.github/workflows/deploy.yml`; pull requests only test.
+  `.github/workflows/deploy.yml`; pull requests test, then get Cloudflare **Previews** of both sites
+  (`wrangler preview --name pr-<n>`, open beta, Wrangler 4.135+), linked in a bot comment and deleted on close
+  (set up Dec 7, 2026). Previews don't inherit bindings/vars: each wrangler file's `[previews]` block repeats
+  `DATA` (the production KV, read only) and `LEAGUES`. No cron, queue consumer or `REFRESH_KEY` in previews, so
+  they never write KV; keep it that way. Account workers.dev subdomain: `nexventures`.
 
 ## Backlog (none started)
 
