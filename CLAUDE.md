@@ -62,7 +62,9 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
   (`/winterhawks-white`; no division picker there). Division ids and team slugs use the same rule ("U15 A2 -
   NBC" -> `u15-a2-nbc`). Division (a site with a home page shows it at `/` instead): address, then `localStorage` `league`, then the site's `defaultLeague`,
   then the first in the list. Team (remembered per division, `team:<id>`): address, saved, the site's
-  `defaultTeam`, then the first alphabetically. Matching is by slug, so case and punctuation don't matter.
+  `defaultTeam`, then the first alphabetically. Matching is by slug, so case and punctuation don't matter. Whatever division and team end up on screen are saved
+  (`league`, `team:<id>`), however they were reached, so `/<division>` alone opens the last team viewed there and
+  the home page's division links include it (user, Dec 7, 2026).
   Picking adds a history entry (Back works); the app then corrects the address to the canonical form without
   one. Old `#team=` links are not supported (user). The Worker's assets use
   `not_found_handling = "single-page-application"` so any such path serves index.html. Pickers sit side by
