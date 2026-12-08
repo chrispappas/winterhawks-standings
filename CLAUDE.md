@@ -104,6 +104,8 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
 - **Share button** (user, Dec 8, 2026) beside the leaf on the team summary card (`ShareButton.jsx`): the browser's
   own share sheet (`navigator.share`, page title + address) for WhatsApp, Messages, Copy etc.; where that's missing
   (Firefox on a computer, Chrome on Linux) it copies the link and shows "Copied". No third-party package (user).
+  Button labels never wrap, so the row's height doesn't jump between "Add fav" and "Fav" (user). "4th place" and
+  "of 11 teams" each stay on one line; at 360px and below the place text moves under the record (user).
 - Divisions where teams have GP but no game has a score (U9 A1, U18 A2 - NBC, U9 female) don't publish scores:
   `scoresPublished()` hides "Waiting on score"/results and shows a note instead.
 - A game with no score whose start time has passed shows under "Waiting on score", not "Upcoming".

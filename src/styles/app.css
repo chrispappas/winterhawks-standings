@@ -267,8 +267,22 @@ select:disabled {
 /* Share and favourite buttons: right side of the summary card, each an icon over a small label. */
 .card-actions {
   display: flex;
+  flex-shrink: 0; /* the rank text gives up room first */
   gap: 2px;
-  margin: -6px -6px -6px auto;
+  margin: -6px -4px -6px auto;
+}
+
+/* On the smallest phones the place text moves to its own line under the record, leaving room for both buttons. */
+@media (max-width: 360px) {
+  .record {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+
+  .rank {
+    order: 1; /* after the buttons, so it starts a new line */
+    flex-basis: 100%;
+  }
 }
 
 .card-action {
@@ -276,8 +290,8 @@ select:disabled {
   flex-direction: column;
   align-items: center;
   gap: 1px;
-  min-width: 3.4rem; /* "Share" and "Copied" take the same room, so nothing shifts */
-  padding: 4px 6px;
+  min-width: 3rem; /* "Share" and "Copied" take the same room, so nothing shifts */
+  padding: 4px;
   border: 0;
   border-radius: var(--radius-small);
   background: none;
@@ -287,6 +301,7 @@ select:disabled {
 }
 
 .card-action-label {
+  white-space: nowrap; /* "Add fav" on two lines made the row jump when it changed to "Fav" */
   font-size: 0.68rem;
   font-weight: 600;
   text-transform: uppercase;
