@@ -37,9 +37,11 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
   scrolls to it once the division list loads). `NewAddressNotice.jsx`; the user will remove it after about a
   week (delete the file, its two uses in `App.jsx`, `.new-address-notice` in `app.css`, `--notice-*` in
   `theme.css`). The home page section stays.
-- **Navy header** with a red stripe under it. The header logo is a black puck seen from above with a
-  red Canadian-flag maple leaf on it (`sites/wpghockey/public/logo.svg`; user, Dec 7, 2026); its tab and home-screen
-  icons are the same puck on navy (Dec 8, 2026). The site config's `logo` gives `src`, `alt`, `width`, `height`. The user rejected hand-drawn
+- **Navy header** with a red stripe under it. The header logo is a black puck at an angle with a red
+  Canadian-flag maple leaf and white "WPG HKY" lying flat on its top face (`sites/wpghockey/public/logo.svg`; the
+  user drew it in Inkscape, Dec 8, 2026; source with its perspective effects in `sites/wpghockey/logo-inkscape.svg`,
+  outside `public/` so it isn't served). Its tab and home-screen icons are the same puck on navy, made by
+  `npm run icons` (`scripts/make-icons.mjs`). The site config's `logo` gives `src`, `alt`, `width`, `height`. The user rejected hand-drawn
   hockey nets, a rink, a Winnipeg outline and a Perimeter Highway map as logos; don't offer them again.
   Brand colours: red `#DF262A`, navy `#295882`, black `#201E1F`, white.
 - **Ice background** (user, Dec 7, 2026): a faint skated-ice tile (`src/assets/ice.svg`, made by
@@ -208,9 +210,6 @@ hit `/refresh?key=testkey&league=<id|directory>` (runs that job now) or `league=
 - Retiring the Winterhawks site (Dec 8, 2026): the user deletes the `winterhawks-u15-a2-nbc` Worker (and
   optionally its queue and KV namespace `bdccb2d4…`), adds proxied placeholder DNS records and the Redirect
   Rules (README, "Old addresses and other subdomains"). Its logo files were removed with `sites/winterhawks/` (in git history).
-- wpghockey's icon PNGs were
-  rendered from `logo.svg` with `sharp` (already in node_modules via a dependency): the puck centred on a navy
-  square, about 70% wide, and larger in `favicon-32.png` so it reads at 32px.
 - GitHub: https://github.com/chrispappas/wpghockey-standings (public). Pushes to `main` test and deploy via
   `.github/workflows/deploy.yml`; pull requests test, then get a Cloudflare **Preview** of the site
   (`wrangler preview --name pr-<n>`, open beta, Wrangler 4.135+), linked in a bot comment and deleted on close
