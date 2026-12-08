@@ -69,8 +69,8 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
   side, stacked at 480px and below.
 - **Starred teams** (user, Dec 7, 2026, for parents with kids on several teams): the star button on the team
   summary card adds the division + team to `localStorage` `favorites` (`src/lib/favorites.js`, `useFavorites`).
-  Starred teams show as red link buttons with a star above the pickers (and at the top of the home page), in the
-  order starred; the one on screen is outlined, not hidden. No division name on a one-division site.
+  Starred teams show as plain red text links with a star (no button styling; user) above the pickers (and at the top of the home page), in the
+  order starred; the one on screen is in the normal text colour, not hidden. No division name on a one-division site.
 - Divisions where teams have GP but no game has a score (U9 A1, U18 A2 - NBC, U9 female) don't publish scores:
   `scoresPublished()` hides "Waiting on score"/results and shows a note instead.
 - A game with no score whose start time has passed shows under "Waiting on score", not "Upcoming".

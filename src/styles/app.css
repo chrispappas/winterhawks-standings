@@ -110,25 +110,26 @@ h2 {
 .favorites {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 10px;
+  column-gap: 16px;
+  margin: -4px 2px 6px;
 }
 
+/* Plain red text links; the min-height keeps them easy to tap. */
 .favorite {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   max-width: 100%;
-  min-height: 34px;
-  padding: 0 12px 0 10px;
-  border: 1px solid var(--favorite-bg);
-  border-radius: var(--radius-control);
-  background: var(--favorite-bg);
-  color: var(--favorite-text);
-  font-size: 0.88rem;
+  min-height: 32px;
+  color: var(--favorite-link);
+  font-size: 0.92rem;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
+}
+
+.favorite:hover {
+  text-decoration: underline;
 }
 
 .favorite .star-icon {
@@ -139,13 +140,15 @@ h2 {
   overflow: hidden;
   text-overflow: ellipsis;
   font-weight: 400;
-  opacity: 0.9;
 }
 
-/* The team on screen: outlined, so it reads as "you are here". */
+/* The team on screen: plain text colour, so it reads as "you are here". The star stays red. */
 .favorite.current {
-  background: var(--card);
-  color: var(--favorite-bg);
+  color: var(--text);
+}
+
+.favorite.current .star-icon {
+  color: var(--favorite-link);
 }
 
 .favorite:focus-visible {
