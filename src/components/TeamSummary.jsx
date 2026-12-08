@@ -1,8 +1,8 @@
 import { FORM_GAMES } from '../lib/constants.js';
 import { ordinal } from '../lib/format.js';
-import StarIcon from './StarIcon.jsx';
+import LeafIcon from './LeafIcon.jsx';
 
-/** The big record card: W-L-T, rank, points / games / goals, recent form, and a star to make the team a favourite. */
+/** The big record card: W-L-T, rank, points / games / goals, recent form, and a maple leaf to make the team a favourite. */
 export default function TeamSummary({ standing, rank, total, form, isFavourite, onToggleFavourite }) {
   const record = `${standing.w}-${standing.l}-${standing.t}${standing.otl ? '-' + standing.otl : ''}`;
   const stats = [
@@ -19,14 +19,14 @@ export default function TeamSummary({ standing, rank, total, form, isFavourite, 
         <span className="rank">{`${ordinal(rank)} place of ${total} teams`}</span>
         <button
           type="button"
-          className={isFavourite ? 'star-button on' : 'star-button'}
+          className={isFavourite ? 'fav-button on' : 'fav-button'}
           aria-pressed={isFavourite}
           aria-label="Favourite"
           title={isFavourite ? 'Remove from your favourites at the top' : 'Add a quick link to this team at the top'}
           onClick={onToggleFavourite}
         >
-          <StarIcon filled={isFavourite} size={20} />
-          <span className="star-label" aria-hidden="true">
+          <LeafIcon size={24} />
+          <span className="fav-label" aria-hidden="true">
             {isFavourite ? 'Fav' : 'Add fav'}
           </span>
         </button>

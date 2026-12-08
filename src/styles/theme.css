@@ -19,6 +19,12 @@
   --line: #e2e5ea;
   --accent: var(--brand-navy); /* links and the selected team's name */
 
+  /* ---- Background ---- */
+  /* Ice: soft cloudy patches plus skate marks in every direction (a tile that repeats).
+     Made by scripts/make-ice.mjs. */
+  --ice-texture: url('../assets/ice.svg');
+  --ice-opacity: 0.5;
+
   /* ---- Header ---- */
   --header-bg: var(--brand-navy);
   --header-text: #fff;
@@ -32,7 +38,8 @@
   --row-selected-bg: #e6eef7;
   --row-selected-marker: var(--brand-red);
   --game-time: var(--brand-navy); /* start time under each game's date */
-  --star: var(--brand-red); /* star button on the team summary card */
+  --favourite-icon: var(--brand-red); /* maple leaf button on the team summary card */
+  --favourite-icon-off: #b4bbc5; /* the same leaf before the team is a favourite (lighter than --muted) */
   --favourite-link: var(--brand-red); /* favourite-team links above the pickers */
   /* Team picker arrow. SVG can't read CSS variables, so its colour (#5a6372, same as --muted) is written in. */
   --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%235a6372' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");

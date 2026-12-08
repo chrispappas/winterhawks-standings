@@ -31,8 +31,14 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
 
 - **Light mode only**, permanently (`color-scheme: light`, no dark styles).
 - **Navy header** with a red stripe under it, on both sites. The Winterhawks site has the Winterhawks logo
-  (header, icons, beside `ourTeam` in standings); wpghockey has none, and plain puck icons. Brand colours: red `#DF262A`,
-  navy `#295882`, black `#201E1F`, white.
+  (header, icons, beside `ourTeam` in standings); wpghockey's header logo is a black puck seen from above with a
+  red Canadian-flag maple leaf on it (`sites/wpghockey/public/logo.svg`; user, Dec 7, 2026), and its icons are still
+  plain white pucks. The site config's `logo` gives `src`, `alt`, `width`, `height`. The user rejected hand-drawn
+  hockey nets, a rink, a Winnipeg outline and a Perimeter Highway map as logos; don't offer them again.
+  Brand colours: red `#DF262A`, navy `#295882`, black `#201E1F`, white.
+- **Ice background** on both sites (user, Dec 7, 2026): a faint skated-ice tile (`src/assets/ice.svg`, made by
+  `scripts/make-ice.mjs`; cloudy patches plus skate marks in every direction), fixed behind the page, strength
+  `--ice-opacity` in `theme.css`. A faded rink drawing behind it was tried and rejected.
 - **CSS in separate files.** `src/styles/theme.css` holds every colour and size as a variable; `app.css` only
   uses those. `--radius-control` (12px) for picker and tab bar, `--radius` (14px) for cards, lists, table.
 - **Refresh every 3 hours** (`0 */3 * * *` UTC), the user's choice, to be polite to the source; the Worker
@@ -70,11 +76,11 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
   one. Old `#team=` links are not supported (user). The Worker's assets use
   `not_found_handling = "single-page-application"` so any such path serves index.html. Pickers sit side by
   side, stacked at 480px and below.
-- **Favourite teams** (user, Dec 7, 2026, for parents with kids on several teams): the star button ("Add fav",
+- **Favourite teams** (user, Dec 7, 2026, for parents with kids on several teams): the maple leaf button ("Add fav",
   "Fav" once added) on the team summary card adds the division + team to `localStorage` `favourites` (`src/lib/favourites.js`, `useFavourites`).
-  Favourites show as plain red text links with a star (no button styling; user) above the pickers (and at the top
+  Favourites show as plain red text links with a maple leaf (no button styling; user) above the pickers (and at the top
   of the home page), in the order added; the one on screen is bold, not hidden. No division name on a
-  one-division site. With none saved, team pages show a one-line hint pointing to the star button instead.
+  one-division site. With none saved, team pages show a one-line hint pointing to the leaf button instead. The leaf replaced a star (user, Dec 7, 2026); it is the Canadian flag's, in `LeafIcon.jsx`.
 - Divisions where teams have GP but no game has a score (U9 A1, U18 A2 - NBC, U9 female) don't publish scores:
   `scoresPublished()` hides "Waiting on score"/results and shows a note instead.
 - A game with no score whose start time has passed shows under "Waiting on score", not "Upcoming".

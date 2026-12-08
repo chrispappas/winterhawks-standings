@@ -66,6 +66,7 @@ src/                       The app, shared by both sites:
     standings.js           Column sorting, P%, record text ("5-0-0").
     teams.js               Team list, short names, which team to show first.
 scripts/seed.mjs           Rebuilds both sites' seed data from the live site (npm run seed).
+scripts/make-ice.mjs       Redraws the ice background, src/assets/ice.svg (node scripts/make-ice.mjs).
 worker/                    The Cloudflare Worker, shared by both sites:
   index.js                 Starts a refresh every 3 hours, runs queued jobs, serves the data.
   refresh.js               The refresh jobs (one for the division lists + schedule, one per division).
