@@ -21,7 +21,8 @@ binding = "ASSETS"
 not_found_handling = "single-page-application"
 run_worker_first = ["/data.json", "/data/*", "/leagues.json", "/refresh"]
 
-# Holds the latest scraped data. Created with: npx wrangler kv namespace create DATA_MULTI
+# Holds the latest scraped data: the KV namespace "wpghockey-standings" (created as DATA_MULTI, renamed Dec 8, 2026
+# with: npx wrangler kv namespace rename DATA_MULTI --new-name wpghockey-standings). The id didn't change.
 [[kv_namespaces]]
 binding = "DATA"
 id = "643baec490d1464e9b2eebd1212cf566"

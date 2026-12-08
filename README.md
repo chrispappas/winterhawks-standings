@@ -180,7 +180,7 @@ npx wrangler dev
 
 ```bash
 npx wrangler login
-npx wrangler kv namespace create DATA
+npx wrangler kv namespace create wpghockey-standings
 ```
 
 Copy the `id` that last command prints into `wrangler.toml` (`[[kv_namespaces]]` and `[[previews.kv_namespaces]]`),
