@@ -82,8 +82,8 @@ jobs:
         # --json still prints the asset upload lines first, so keep only the JSON (from the first "{" line on).
         run: |
           preview() {
-            npx wrangler preview "$@" --name "$NAME" --json > preview.out || { cat preview.out; exit 1; }
-            sed -n '/^{/,$p' preview.out | jq -er '.preview.urls[0]' || { cat preview.out; exit 1; }
+            npx wrangler preview "$@" --name "$NAME" --json > preview.out || { cat preview.out >&2; exit 1; }
+            sed -n '/^{/,$p' preview.out | jq -er '.preview.urls[0]' || { cat preview.out >&2; exit 1; }
           }
           winterhawks=$(preview) # a failed assignment stops the step (bash -e)
           wpghockey=$(preview --config wrangler.wpghockey.toml)
