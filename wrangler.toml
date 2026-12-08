@@ -12,6 +12,12 @@ routes = [
   { pattern = "wpghockey.ca", custom_domain = true },
 ]
 
+# Workers Logs: keep console.log/warn/error output (refresh jobs, parse failures) in the Cloudflare dashboard.
+# invocation_logs = false skips the automatic one-line-per-request log, so only our own messages are kept.
+[observability.logs]
+enabled = true
+invocation_logs = false
+
 # Static site: `npm run build` puts the React app in dist/wpghockey/. Only these paths run Worker code;
 # everything else is served straight from static assets.
 [assets]
