@@ -68,7 +68,8 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
   on a hit; it does nothing on workers.dev) and resets `max-age` on every response so a cached copy never outlives
   :10. The client fetches without `cache: 'no-cache'` so the browser cache counts. Paths in `run_worker_first`
   always run the Worker (Cloudflare's CDN cache sits behind it), so only the browser cache cuts invocations. A
-  manual `/refresh` shows up from :10 past the next hour.
+  successful single-job `/refresh` deletes that job's files from `caches.default` (`forgetCached`), which only
+  reaches the data centre that served the request; a global purge would need an API token secret (not set up).
 - **Keep last good data.** The parser throws on anything unexpected; the Worker writes KV only after a
   successful parse. KV keys: `index` (division list, served as `/leagues.json`), `div:<id>` (served as
   `/data/<id>.json`; `/data.json` still serves `u15-a2-nbc` for old clients), `schedule:<id>` (that division's raw

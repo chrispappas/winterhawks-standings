@@ -71,6 +71,17 @@ async function serveJson(request, ctx, store, key) {
   return res;
 }
 
+/**
+ * After a manual refresh, forgets the cached copies of what that job changed, so the new data shows at once.
+ * This only clears this data centre's cache (where the /refresh request landed, usually the same one local
+ * visitors use); other data centres and browsers that already have the file keep it until :10 past the hour.
+ */
+async function forgetCached(origin, job) {
+  const paths = job === DIRECTORY ? ['/leagues.json'] : [`/data/${job}.json`, ...(job === DEFAULT_LEAGUE ? ['/data.json'] : [])];
+  await Promise.all(paths.map((path) => caches.default.delete(new Request(origin + path))));
+  return paths;
+}
+
 // LEAGUES (a wrangler.toml var, e.g. "u15-a2-nbc") limits a site to some divisions; unset means all.
 const onlyLeagues = (env) => (env.LEAGUES ? env.LEAGUES.split(',').map((s) => s.trim()).filter(Boolean) : null);
 
@@ -124,7 +135,8 @@ export default {
 
     // Manual refresh: /refresh?key=<REFRESH_KEY secret>&league=<id | directory | all>. Disabled unless the
     // secret is set. An id or "directory" runs that one job now and shows the result; "all" starts a full
-    // cycle through the queue, the same as the cron (results in `wrangler tail`).
+    // cycle through the queue, the same as the cron (results in `wrangler tail`). A single job that works
+    // clears this data centre's cached copy of what it changed (forgetCached).
     if (url.pathname === '/refresh') {
       if (!env.REFRESH_KEY || url.searchParams.get('key') !== env.REFRESH_KEY) {
         return new Response('Not found', { status: 404 });
@@ -135,6 +147,7 @@ export default {
         return Response.json({ ok: true, queued: DIRECTORY });
       }
       const result = await run(league, env, { queueDivisions: false });
+      if (result.ok) result.cache_cleared = await forgetCached(url.origin, league);
       return Response.json(result, { status: result.ok ? 200 : 502 });
     }
 
