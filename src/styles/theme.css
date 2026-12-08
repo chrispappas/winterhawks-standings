@@ -63,5 +63,5 @@
   --radius-control: 12px; /* pickers and tab bar */
   --picker-gap: 8px; /* between the division and team pickers */
   --radius-small: 10px; /* notices */
-  --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif; /* Roboto from Google Fonts, linked in index.html */
 }
