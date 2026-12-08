@@ -260,13 +260,23 @@ select:disabled {
   font-size: 0.95rem;
 }
 
-/* Favourite the team: right side of the summary card, maple leaf over a small label. */
-.fav-button {
+.nowrap {
+  white-space: nowrap;
+}
+
+/* Share and favourite buttons: right side of the summary card, each an icon over a small label. */
+.card-actions {
+  display: flex;
+  gap: 2px;
+  margin: -6px -6px -6px auto;
+}
+
+.card-action {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 1px;
-  margin: -6px -6px -6px auto;
+  min-width: 3.4rem; /* "Share" and "Copied" take the same room, so nothing shifts */
   padding: 4px 6px;
   border: 0;
   border-radius: var(--radius-small);
@@ -276,7 +286,7 @@ select:disabled {
   cursor: pointer;
 }
 
-.fav-label {
+.card-action-label {
   font-size: 0.68rem;
   font-weight: 600;
   text-transform: uppercase;
