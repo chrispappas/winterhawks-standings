@@ -110,6 +110,10 @@ Common edits:
     (`worker/parse.js`). A full refresh takes about 5 minutes.
 
   Results go into Workers KV and are served as `/leagues.json` and `/data/<division>.json`.
+- Since the data only changes during a refresh, browsers and Cloudflare's cache keep those files until **10
+  minutes past the next hour**, when that hour's refresh is done (`CYCLE_DONE_MINUTE` in `worker/refresh.js`).
+  Visitors then reach the Worker much less often, and most requests that do reach it skip the KV read. The catch:
+  data from a manual `/refresh` (below) can take until 10 past the next hour to appear.
 - If a division's page changes shape or can't be fetched, the parser throws and that division's **previous good
   data is kept**. If only the schedule page fails, scores still update and the previous upcoming games are kept.
   The site shows a warning banner if the data is more than 24 hours old.
@@ -199,6 +203,7 @@ Then open `https://wpghockey.ca/refresh?key=<that string>&league=u15-a2-nbc`. Yo
 `league=directory` checks the division lists and schedule page instead, and `league=all` starts a full refresh
 in the background (the same as the hourly one). Any division id works, e.g. `league=u11-a1`. If you see `ok:false`, the error says
 what the parser didn't like (for example, a table it couldn't find or a bot-block response).
+The site itself shows the new data from 10 past the next hour (it is cached until then).
 To watch scheduled runs: `npx wrangler tail`. Without `REFRESH_KEY` set, `/refresh` does not exist.
 
 The parsers are tested against saved copies of the real pages (`test/live-page.html` and
