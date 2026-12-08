@@ -45,6 +45,9 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
 - **Ice background** (user, Dec 7, 2026): a faint skated-ice tile (`src/assets/ice.svg`, made by
   `scripts/make-ice.mjs`; cloudy patches plus skate marks in every direction), fixed behind the page, strength
   `--ice-opacity` in `theme.css`. A faded rink drawing behind it was tried and rejected.
+- **Font: Roboto** from Google Fonts (linked in `index.html`, `--font` in `theme.css`; user, Dec 8, 2026). One
+  font for everything. Special Gothic (with Special Gothic Condensed One for standings numbers) was tried and
+  rejected.
 - **CSS in separate files.** `src/styles/theme.css` holds every colour and size as a variable; `app.css` only
   uses those. `--radius-control` (12px) for picker and tab bar, `--radius` (14px) for cards, lists, table.
 - **Refresh every hour from 7am to 1am Winnipeg time** (`0 0-6,12-23 * * *` UTC, 19 runs a day; user, Dec 8,
