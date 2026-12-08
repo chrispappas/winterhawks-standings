@@ -25,8 +25,17 @@ Built with React + Vite, hosted on Cloudflare. Unofficial and parent-run.
 - On phones "Winterhawks" is shortened to "WH". On the Winterhawks site, Winterhawks White has the logo beside
   its name in the standings.
 - Every team has its own address to bookmark or share: `winterhawks.wpghockey.ca/winterhawks-white`, or
-  `wpghockey.ca/u15-a2-nbc/winterhawks-white`. Back and Forward step through what you picked. The
-  device also remembers the last division, and each division its last team.
+  `wpghockey.ca/u15-a2-nbc/winterhawks-white`. Back and Forward step through what you picked.
+- **Favourite teams** (for families with kids on more than one team): tap the maple leaf ("Add fav") on the
+  team summary to keep a quick link to that team. Favourites appear as red links with a leaf above the pickers,
+  and at the top of the home page on wpghockey, in the order you added them; the team on screen is bold. Tap the
+  leaf again ("Fav") to remove it. With no favourites yet, team pages show a one-line hint instead.
+- **Picks up where you left off:** the phone remembers the last division you viewed, and the last team in each
+  division, however you got there. On wpghockey the home page offers "Back to <division>", and its division
+  links (and an address with just the division, like `wpghockey.ca/u15-a2-nbc`) open the last team you viewed
+  there. On the Winterhawks site, opening the site goes back to the last team you viewed.
+- Favourites and last-viewed teams are kept only on that phone or browser (nothing is sent anywhere), so they
+  don't follow you to another device.
 - Divisions where Hockey Winnipeg posts standings but no scores say so instead of listing unscored games.
 
 ## Project layout
@@ -48,6 +57,9 @@ src/                       The app, shared by both sites:
     Dashboard.jsx            picks the team, holds the Games/Standings tab
     Header.jsx  Footer.jsx  StaleBanner.jsx
     Home.jsx                 the home page at / (wpghockey only; edit its text here)
+    SocialLinks.jsx          the contact links on the home page
+    FavouriteLinks.jsx       favourite-team links above the pickers (or the hint when there are none)
+    LeafIcon.jsx             the maple leaf that marks favourites
     NavLink.jsx              link that switches pages without reloading
     LeaguePicker.jsx  TeamPicker.jsx  TeamSummary.jsx  Tabs.jsx
     GamesView.jsx  GameList.jsx  GameRow.jsx
@@ -57,6 +69,7 @@ src/                       The app, shared by both sites:
     useJson.js             Loads /leagues.json and the chosen division's /data/<id>.json.
     useRoute.js            Reads and changes the address, including Back/Forward.
     storage.js             Remembers the last division and team on this device.
+    useFavourites.js       The favourite teams list, saved on this device.
   lib/                     Plain functions with tests (no React):
     constants.js           Short names, UTC-5 offset, stale-data limit, data addresses.
     leagues.js             Which division to show, grouping by age for the picker.
@@ -65,6 +78,8 @@ src/                       The app, shared by both sites:
     games.js               Splits games into upcoming / waiting / results; win/loss from a team's view.
     standings.js           Column sorting, P%, record text ("5-0-0").
     teams.js               Team list, short names, which team to show first.
+    favourites.js          Adding, removing and reading favourite teams.
+  assets/ice.svg           The ice background tile (made by scripts/make-ice.mjs).
 scripts/seed.mjs           Rebuilds both sites' seed data from the live site (npm run seed).
 scripts/make-ice.mjs       Redraws the ice background, src/assets/ice.svg (node scripts/make-ice.mjs).
 worker/                    The Cloudflare Worker, shared by both sites:

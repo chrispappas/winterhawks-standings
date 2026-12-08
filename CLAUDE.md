@@ -32,8 +32,8 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
 - **Light mode only**, permanently (`color-scheme: light`, no dark styles).
 - **Navy header** with a red stripe under it, on both sites. The Winterhawks site has the Winterhawks logo
   (header, icons, beside `ourTeam` in standings); wpghockey's header logo is a black puck seen from above with a
-  red Canadian-flag maple leaf on it (`sites/wpghockey/public/logo.svg`; user, Dec 7, 2026), and its icons are still
-  plain white pucks. The site config's `logo` gives `src`, `alt`, `width`, `height`. The user rejected hand-drawn
+  red Canadian-flag maple leaf on it (`sites/wpghockey/public/logo.svg`; user, Dec 7, 2026); its tab and home-screen
+  icons are the same puck on navy (Dec 8, 2026). The site config's `logo` gives `src`, `alt`, `width`, `height`. The user rejected hand-drawn
   hockey nets, a rink, a Winnipeg outline and a Perimeter Highway map as logos; don't offer them again.
   Brand colours: red `#DF262A`, navy `#295882`, black `#201E1F`, white.
 - **Ice background** on both sites (user, Dec 7, 2026): a faint skated-ice tile (`src/assets/ice.svg`, made by
@@ -184,8 +184,9 @@ hit `/refresh?key=testkey&league=<id|directory>` (runs that job now) or `league=
 
 - React version deployed Dec 6, 2026 (replaced the single-file version; existing KV data carried over).
 - The Winterhawks logo PNGs (`sites/winterhawks/public/`) were cut from a JPG the user supplied (original not in
-  the repo). They may want to confirm with the association that using it is fine. wpghockey's puck icons were
-  drawn with Pillow.
+  the repo). They may want to confirm with the association that using it is fine. wpghockey's icon PNGs were
+  rendered from `logo.svg` with `sharp` (already in node_modules via a dependency): the puck centred on a navy
+  square, about 70% wide, and larger in `favicon-32.png` so it reads at 32px.
 - GitHub: https://github.com/chrispappas/wpghockey-standings (public). Pushes to `main` test and deploy via
   `.github/workflows/deploy.yml`; pull requests test, then get Cloudflare **Previews** of both sites
   (`wrangler preview --name pr-<n>`, open beta, Wrangler 4.135+), linked in a bot comment and deleted on close
