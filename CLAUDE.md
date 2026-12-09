@@ -111,6 +111,11 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
   (Firefox on a computer, Chrome on Linux) it copies the link and shows "Copied". No third-party package (user).
   Button labels never wrap, so the row's height doesn't jump between "Add fav" and "Fav" (user). "4th place" and
   "of 11 teams" each stay on one line; at 360px and below the place text moves under the record (user).
+- **Link previews** (user, Dec 9, 2026): one site-wide card for Facebook, X, WhatsApp etc. `share` in the site
+  config (url, title, description, image, imageAlt) becomes Open Graph tags plus `twitter:card` in `vite.config.js`
+  (`shareTags`); `share.png` (1200×630: navy, puck, site name, red stripe, white band with the address) is drawn by
+  `npm run icons`. No `og:url`, so a shared team link keeps its own address. Per-team previews would need the
+  Worker to rewrite the page head for page paths (offered as "level 2", not done).
 - Divisions where teams have GP but no game has a score (U9 A1, U18 A2 - NBC, U9 female) don't publish scores:
   `scoresPublished()` hides "Waiting on score"/results and shows a note instead.
 - A game with no score whose start time has passed shows under "Waiting on score", not "Upcoming".

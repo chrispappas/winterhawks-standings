@@ -9,4 +9,13 @@ export default {
   ourTeam: null,
   home: true, // home page at / (about the site, every division); divisions at /<id>
   crossLink: null,
+  // Link previews on Facebook, X, WhatsApp, Messages etc. (Open Graph tags added to index.html by vite.config.js).
+  // The image is made by `npm run icons`; previews need its full address, so `url` is the live site.
+  share: {
+    url: 'https://wpghockey.ca',
+    title: 'Winnipeg hockey standings',
+    description: 'Standings, scores and upcoming games for every A division in Hockey Winnipeg, U9 to U18, male and female.',
+    image: '/share.png', // 1200×630, in public/
+    imageAlt: 'A hockey puck marked "WPG HKY" with a red maple leaf, beside the words "Winnipeg hockey standings" and wpghockey.ca',
+  },
 };
