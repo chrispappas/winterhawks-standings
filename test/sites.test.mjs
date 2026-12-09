@@ -19,6 +19,10 @@ for (const name of SITES) {
       const teams = JSON.parse(read(`../sites/${name}/public/data/${site.defaultLeague}.json`)).standings.map((t) => t.team);
       assert.ok(teams.includes(site.defaultTeam), 'default team is in the default division');
     }
+    const manifest = JSON.parse(read(`../sites/${name}/public/manifest.webmanifest`));
+    assert.equal(manifest.short_name, site.appName, 'manifest short_name matches appName (the iPhone name)');
+    assert.equal(manifest.description, site.share.description, 'manifest description matches the link-preview description');
+    for (const { src } of [...manifest.icons, ...(manifest.screenshots ?? [])]) assert.ok(existsSync(new URL(`../sites/${name}/public${src}`, import.meta.url)), `${src} present`);
     if (site.logo) assert.ok(existsSync(new URL(`../sites/${name}/public${site.logo.src}`, import.meta.url)), `${site.logo.src} present`);
 
     const wrangler = read(WRANGLER[name]);

@@ -40,7 +40,7 @@ export default defineConfig(async ({ mode }) => {
       react(),
       {
         name: 'site-head',
-        transformIndexHtml: (html) => ({ html: html.replaceAll('%SITE_TITLE%', site.title), tags: shareTags(site.share) }),
+        transformIndexHtml: (html) => ({ html: html.replaceAll('%SITE_TITLE%', site.title).replaceAll('%APP_NAME%', site.appName), tags: shareTags(site.share) }),
       },
     ],
     resolve: { alias: { '@site': `${dir}config.js` } },

@@ -40,8 +40,13 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
 - **Navy header** with a red stripe under it. The header logo is a black puck at an angle with a red
   Canadian-flag maple leaf and white "WPG HKY" lying flat on its top face (`sites/wpghockey/public/logo.svg`; the
   user drew it in Inkscape, Dec 8, 2026; source with its perspective effects in `sites/wpghockey/logo-inkscape.svg`,
-  outside `public/` so it isn't served). Its tab and home-screen icons are the same puck on navy, made by
-  `npm run icons` (`scripts/make-icons.mjs`). The site config's `logo` gives `src`, `alt`, `width`, `height`. The user rejected hand-drawn
+  outside `public/` so it isn't served). Its icons are made by `npm run icons` (`scripts/make-icons.mjs`;
+  user, Dec 9, 2026): the manifest's "any" icons are the puck on transparent; its "maskable" icons are the puck
+  on navy filling the square (Android crops them to a circle, so no white circle around a shrunk icon); the
+  Apple touch icon and tab icon are the puck on navy. The installed app is named "WPG HKY" (manifest
+  `name`/`short_name`, and the config's `appName` for iPhones' `apple-mobile-web-app-title`). Its manifest `description` equals the config's `share.description`, and three phone screenshots
+  (`public/screenshots/`, retaken from the live site by `npm run screenshots`, `scripts/make-screenshots.mjs`) make
+  Android show the larger install panel with that description. The site config's `logo` gives `src`, `alt`, `width`, `height`. The user rejected hand-drawn
   hockey nets, a rink, a Winnipeg outline and a Perimeter Highway map as logos; don't offer them again.
   Brand colours: red `#DF262A`, navy `#295882`, black `#201E1F`, white.
 - **Ice background** (user, Dec 7, 2026): a faint skated-ice tile (`src/assets/ice.svg`, made by
