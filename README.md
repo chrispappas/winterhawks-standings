@@ -42,10 +42,10 @@ Built with React + Vite, hosted on Cloudflare. Unofficial and parent-run.
 ## Project layout
 
 ```
-index.html                 Page shell (title, icons). Vite builds the app into it.
+index.html                 Page shell (title, icons). Vite builds the app into it and adds the link-preview tags.
 sites/                     Site settings (just wpghockey now; the setup allows more than one):
-  wpghockey/config.js        title, logo, divisions shown, default team, footer link, home page on/off
-  wpghockey/public/          logo, icons, manifest, seed data (copied into the build)
+  wpghockey/config.js        title, logo, divisions shown, default team, footer link, home page on/off, link preview
+  wpghockey/public/          logo, icons, link-preview image, manifest, seed data (copied into the build)
   wpghockey/logo-inkscape.svg  the logo's Inkscape source (editable perspective effects); not served
 src/                       The app:
   main.jsx                 Starts React and loads the two stylesheets.
@@ -83,7 +83,7 @@ src/                       The app:
   assets/ice.svg           The ice background tile (made by scripts/make-ice.mjs).
 scripts/seed.mjs           Rebuilds the seed data from the live site (npm run seed).
 scripts/make-ice.mjs       Redraws the ice background, src/assets/ice.svg (node scripts/make-ice.mjs).
-scripts/make-icons.mjs     Rebuilds the tab and home-screen icons from logo.svg (npm run icons).
+scripts/make-icons.mjs     Rebuilds the tab and home-screen icons and the link-preview image (share.png) from logo.svg (npm run icons).
 worker/                    The Cloudflare Worker:
   index.js                 Starts a refresh every hour (7am to 1am), runs queued jobs, serves the data.
   refresh.js               The refresh jobs (one for the division lists + schedule, one per division).
@@ -100,6 +100,11 @@ Common edits:
 - **Home page text (about, data source, how it was built):** `src/components/Home.jsx`
 - **Site title, logo, divisions, default team, footer link, home page on/off:** `sites/wpghockey/config.js` (if you
   limit the divisions, set `LEAGUES` in `wrangler.toml` to match; the tests check)
+- **Link preview (the card shown when the site is shared on Facebook, X, WhatsApp, Messages):** `share` in
+  `sites/wpghockey/config.js`; after changing its text, run `npm run icons` to redraw `share.png`. Every page shares
+  the same card (preview robots don't run the app). To check it after deploying, paste `https://wpghockey.ca` into
+  Facebook's Sharing Debugger (https://developers.facebook.com/tools/debug/) and press **Scrape Again**; Facebook
+  keeps old previews until you do. X has no checker: paste the link into a new post and look before posting.
 - **Short names for phones ("WH"), how many upcoming games show, "stale data" warning time:**
   `src/lib/constants.js`
 
