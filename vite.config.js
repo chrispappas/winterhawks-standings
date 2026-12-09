@@ -13,7 +13,7 @@ export default defineConfig(async ({ mode }) => {
   const site = (await import(pathToFileURL(`${dir}config.js`).href)).default; // absolute: Vite bundles this file
 
   return {
-    plugins: [react(), { name: 'site-title', transformIndexHtml: (html) => html.replaceAll('%SITE_TITLE%', site.title) }],
+    plugins: [react(), { name: 'site-title', transformIndexHtml: (html) => html.replaceAll('%SITE_TITLE%', site.title).replaceAll('%APP_NAME%', site.appName) }],
     resolve: { alias: { '@site': `${dir}config.js` } },
     publicDir: `${dir}public`,
     build: { outDir: `dist/${mode}`, emptyOutDir: true },
