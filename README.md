@@ -84,6 +84,7 @@ src/                       The app:
 scripts/seed.mjs           Rebuilds the seed data from the live site (npm run seed).
 scripts/make-ice.mjs       Redraws the ice background, src/assets/ice.svg (node scripts/make-ice.mjs).
 scripts/make-icons.mjs     Rebuilds the tab and home-screen icons and the link-preview image (share.png) from logo.svg (npm run icons).
+scripts/make-screenshots.mjs  Retakes the phone screenshots shown in Android's install panel from the live site, using Google Chrome (npm run screenshots).
 worker/                    The Cloudflare Worker:
   index.js                 Starts a refresh every hour (7am to 1am), runs queued jobs, serves the data.
   refresh.js               The refresh jobs (one for the division lists + schedule, one per division).

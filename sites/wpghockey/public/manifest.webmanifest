@@ -1,7 +1,7 @@
 {
  "name": "WPG HKY",
  "short_name": "WPG HKY",
- "description": "Unofficial Winnipeg hockey standings, scores and upcoming games",
+ "description": "Standings, scores and upcoming games for every A division in Hockey Winnipeg, U9 to U18, male and female.",
  "start_url": "/",
  "display": "standalone",
  "background_color": "#295882",
@@ -30,6 +30,29 @@
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "/screenshots/home.png",
+   "sizes": "824x1830",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "Every A division, U9 to U18, male and female"
+  },
+  {
+   "src": "/screenshots/team-games.png",
+   "sizes": "824x1830",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "A team's record, upcoming games and results"
+  },
+  {
+   "src": "/screenshots/team-standings.png",
+   "sizes": "824x1830",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "Division standings"
   }
  ]
 }

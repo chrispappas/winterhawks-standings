@@ -44,7 +44,9 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
   user, Dec 9, 2026): the manifest's "any" icons are the puck on transparent; its "maskable" icons are the puck
   on navy filling the square (Android crops them to a circle, so no white circle around a shrunk icon); the
   Apple touch icon and tab icon are the puck on navy. The installed app is named "WPG HKY" (manifest
-  `name`/`short_name`, and the config's `appName` for iPhones' `apple-mobile-web-app-title`). The site config's `logo` gives `src`, `alt`, `width`, `height`. The user rejected hand-drawn
+  `name`/`short_name`, and the config's `appName` for iPhones' `apple-mobile-web-app-title`). Its manifest `description` equals the config's `share.description`, and three phone screenshots
+  (`public/screenshots/`, retaken from the live site by `npm run screenshots`, `scripts/make-screenshots.mjs`) make
+  Android show the larger install panel with that description. The site config's `logo` gives `src`, `alt`, `width`, `height`. The user rejected hand-drawn
   hockey nets, a rink, a Winnipeg outline and a Perimeter Highway map as logos; don't offer them again.
   Brand colours: red `#DF262A`, navy `#295882`, black `#201E1F`, white.
 - **Ice background** (user, Dec 7, 2026): a faint skated-ice tile (`src/assets/ice.svg`, made by
