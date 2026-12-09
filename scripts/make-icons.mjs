@@ -1,15 +1,21 @@
-// Draws the tab and home-screen icons from the header logo: the puck centred on a navy square.
-// Run with: npm run icons (after changing sites/wpghockey/public/logo.svg)
+// Draws the tab and home-screen icons from the header logo (the puck centred on a navy square), and the
+// 1200×630 link-preview image (share.png) shown when someone shares the site on Facebook, X, WhatsApp etc.
+// Run with: npm run icons (after changing sites/wpghockey/public/logo.svg or the site config's `share` text)
 //
 // Uses sharp, which is already installed with Wrangler (no extra package). The puck is about
 // 74% of the icon's width. The 32px tab icon is a plain puck, larger, with no lettering or leaf:
 // they turn to mush at that size.
+//
+// The preview image's text is drawn with Roboto (the site font) if this computer has it installed, else
+// Roboto Condensed, else any sans-serif font, so the result can differ a little between computers.
 
 import { readFileSync } from 'node:fs';
 import sharp from 'sharp';
+import site from '../sites/wpghockey/config.js';
 
 const DIR = 'sites/wpghockey/public';
-const NAVY = '#295882'; // brand navy (--brand-navy in theme.css)
+const NAVY = '#295882'; // brand colours (theme.css)
+const RED = '#DF262A';
 
 const logo = readFileSync(`${DIR}/logo.svg`, 'utf8');
 // The logo without the white "WPG HKY" (fill #fff) and the red leaf (fill #df262a)
@@ -34,3 +40,31 @@ for (const { file, size, puck, svg } of ICONS) {
     .toFile(`${DIR}/${file}`);
   console.log(`${file} (${size}×${size})`);
 }
+
+// The link-preview image: navy like the site header, the puck on the left, the site name on the right, and a
+// red stripe over a white band with the address, like the header's stripe.
+const W = 1200;
+const H = 630;
+const FONT = "Roboto, 'Roboto Condensed', sans-serif";
+const host = new URL(site.share.url).host;
+const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const card = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
+  <rect width="${W}" height="${H}" fill="${NAVY}"/>
+  <rect y="508" width="${W}" height="14" fill="${RED}"/>
+  <rect y="522" width="${W}" height="${H - 522}" fill="#fff"/>
+  <g font-family="${FONT}" fill="#fff">
+    <text x="520" y="215" font-size="88" font-weight="700">Winnipeg hockey</text>
+    <text x="520" y="315" font-size="88" font-weight="700">standings</text>
+    <text x="522" y="395" font-size="34" font-weight="400" opacity="0.9">Every Hockey Winnipeg A division:</text>
+    <text x="522" y="440" font-size="34" font-weight="400" opacity="0.9">standings, scores, upcoming games</text>
+  </g>
+  <g font-family="${FONT}" fill="${NAVY}">
+    <text x="80" y="591" font-size="44" font-weight="700">${escape(host)}</text>
+  </g>
+</svg>`;
+const puck = await sharp(Buffer.from(logo), { density: 1200 }).resize({ width: 380 }).png().toBuffer();
+await sharp(Buffer.from(card))
+  .composite([{ input: puck, left: 80, top: 254 - Math.round((380 * 77.333) / 100 / 2) }])
+  .png({ compressionLevel: 9, palette: true })
+  .toFile(`${DIR}/share.png`);
+console.log(`share.png (${W}×${H})`);
