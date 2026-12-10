@@ -119,7 +119,7 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
   "of 11 teams" each stay on one line; at 360px and below the place text moves under the record (user).
 - **Link previews** (user, Dec 9, 2026): one site-wide card for Facebook, X, WhatsApp etc. `share` in the site
   config (url, title, description, image, imageAlt) becomes Open Graph tags plus `twitter:card` in `vite.config.js`
-  (`shareTags`); `share.png` (1200×630: navy, puck, site name, red stripe, white band with the address) is drawn by
+  (`shareTags`); `share.png` (1200×630: navy, puck, site name, red stripe, white band with the address on the left and "All U9 to U18 A Teams" on the right) is drawn by
   `npm run icons`. No `og:url`, so a shared team link keeps its own address. Per-team previews would need the
   Worker to rewrite the page head for page paths (offered as "level 2", not done).
 - Divisions where teams have GP but no game has a score (U9 A1, U18 A2 - NBC, U9 female) don't publish scores:

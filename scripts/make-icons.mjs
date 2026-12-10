@@ -75,7 +75,8 @@ for (const { file, size, puck, svg, background, letters } of ICONS) {
 }
 
 // The link-preview image: navy like the site header, the puck on the left, the site name on the right, and a
-// red stripe over a white band with the address, like the header's stripe.
+// red stripe over a white band with the address on the left and "All U9 to U18 A Teams" on the right, like the
+// header's stripe.
 const W = 1200;
 const H = 630;
 const FONT = "Roboto, 'Roboto Condensed', sans-serif";
@@ -93,6 +94,7 @@ const card = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"
   </g>
   <g font-family="${FONT}" fill="${NAVY}">
     <text x="80" y="591" font-size="44" font-weight="700">${escape(host)}</text>
+    <text x="${W - 80}" y="591" font-size="44" font-weight="400" text-anchor="end">All U9 to U18 A Teams</text>
   </g>
 </svg>`;
 const puck = await sharp(Buffer.from(logo), { density: 1200 }).resize({ width: 380 }).png().toBuffer();
