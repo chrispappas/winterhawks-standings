@@ -83,6 +83,7 @@ src/                       The app:
   assets/ice.svg           The ice background tile (made by scripts/make-ice.mjs).
 scripts/seed.mjs           Rebuilds the seed data from the live site (npm run seed).
 scripts/make-ice.mjs       Redraws the ice background, src/assets/ice.svg (node scripts/make-ice.mjs).
+scripts/make-knurling.mjs  Draws the diamond knurling on the puck's edge in both logo files (node scripts/make-knurling.mjs, then npm run icons).
 scripts/make-icons.mjs     Rebuilds the tab and home-screen icons and the link-preview image (share.png) from logo.svg (npm run icons).
 scripts/make-screenshots.mjs  Retakes the phone screenshots shown in Android's install panel from the live site, using Google Chrome (npm run screenshots).
 worker/                    The Cloudflare Worker:

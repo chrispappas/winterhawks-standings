@@ -40,10 +40,14 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
 - **Navy header** with a red stripe under it. The header logo is a black puck at an angle with a red
   Canadian-flag maple leaf and white "WPG HKY" lying flat on its top face (`sites/wpghockey/public/logo.svg`; the
   user drew it in Inkscape, Dec 8, 2026; source with its perspective effects in `sites/wpghockey/logo-inkscape.svg`,
-  outside `public/` so it isn't served). Its icons are made by `npm run icons` (`scripts/make-icons.mjs`;
+  outside `public/` so it isn't served). The puck's edge has diamond knurling like a real puck (user, Dec 9,
+  2026): the `id="knurling"` group in both files, drawn by `node scripts/make-knurling.mjs` (100 grooves each
+  way; settings at the top of the script), which replaces that group in place. Its icons are made by `npm run icons` (`scripts/make-icons.mjs`;
   user, Dec 9, 2026): the manifest's "any" icons are the puck on transparent; its "maskable" icons are the puck
   on navy filling the square (Android crops them to a circle, so no white circle around a shrunk icon); the
-  Apple touch icon and tab icon are the puck on navy. The installed app is named "WPG HKY" (manifest
+  Apple touch icon and tab icon are the puck on navy. The 32px tab icon leaves out the leaf and lays the logo's
+  "WPG HKY" over the puck, 94% of the icon's width with a black outline (user, Dec 9, 2026; picked from four
+  tries: smaller letters inside the puck were too soft, full-width ones hid the puck). The installed app is named "WPG HKY" (manifest
   `name`/`short_name`, and the config's `appName` for iPhones' `apple-mobile-web-app-title`). Its manifest `description` equals the config's `share.description`, and three phone screenshots
   (`public/screenshots/`, retaken from the live site by `npm run screenshots`, `scripts/make-screenshots.mjs`) make
   Android show the larger install panel with that description. The site config's `logo` gives `src`, `alt`, `width`, `height`. The user rejected hand-drawn
@@ -115,7 +119,7 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
   "of 11 teams" each stay on one line; at 360px and below the place text moves under the record (user).
 - **Link previews** (user, Dec 9, 2026): one site-wide card for Facebook, X, WhatsApp etc. `share` in the site
   config (url, title, description, image, imageAlt) becomes Open Graph tags plus `twitter:card` in `vite.config.js`
-  (`shareTags`); `share.png` (1200×630: navy, puck, site name, red stripe, white band with the address) is drawn by
+  (`shareTags`); `share.png` (1200×630: navy, puck, site name, red stripe, white band with the address on the left and "All U9 to U18 A Teams" on the right) is drawn by
   `npm run icons`. No `og:url`, so a shared team link keeps its own address. Per-team previews would need the
   Worker to rewrite the page head for page paths (offered as "level 2", not done).
 - Divisions where teams have GP but no game has a score (U9 A1, U18 A2 - NBC, U9 female) don't publish scores:
