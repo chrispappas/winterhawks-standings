@@ -27,9 +27,9 @@ const TOP_LIP = 1.6; // smooth band left above and below the knurling
 const BOTTOM_LIP = 1.6;
 const STROKE = 0.24;
 const COLOUR = '#5a5758'; // lighter than the black rim, like the ridges catching light
-const STEPS = 24; // points per groove (they are slightly curved on the drawing)
+const STEPS = 6; // points per groove: they are only slightly curved, so a few are enough
 
-const round = (n) => Math.round(n * 1000) / 1000;
+const round = (n) => Math.round(n * 100) / 100; // 2 decimals keeps the file small
 const point = (a, h) => [round(CX + RX * Math.cos(a)), round(CY + RY * Math.sin(a) + h)];
 
 // Turning 1 unit down the edge moves 1 unit round it, so the grooves sit at 45 degrees
@@ -59,9 +59,15 @@ for (const direction of [1, -1]) {
   }
 }
 
+// Each groove starts at its first point ("M x y") and then gives each next point as a short step
+// from the one before ("l dx dy"), which takes fewer characters than full positions
+const pair = ([x, y]) => `${x} ${y}`.replace(/(^| )(-?)0\./g, '$1$2.');
 const d = segments
   .filter((pts) => pts.length > 1)
-  .map((pts) => `M${pts.map(([x, y]) => `${x} ${y}`).join('L')}`)
+  .map((pts) => {
+    const steps = pts.slice(1).map(([x, y], i) => pair([round(x - pts[i][0]), round(y - pts[i][1])]));
+    return `M${pair(pts[0])}l${steps.join(' ')}`;
+  })
   .join('');
 
 // Fade the grooves towards the left and right ends, where the edge turns away from the light
