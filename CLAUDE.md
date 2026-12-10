@@ -40,7 +40,9 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
 - **Navy header** with a red stripe under it. The header logo is a black puck at an angle with a red
   Canadian-flag maple leaf and white "WPG HKY" lying flat on its top face (`sites/wpghockey/public/logo.svg`; the
   user drew it in Inkscape, Dec 8, 2026; source with its perspective effects in `sites/wpghockey/logo-inkscape.svg`,
-  outside `public/` so it isn't served). Its icons are made by `npm run icons` (`scripts/make-icons.mjs`;
+  outside `public/` so it isn't served). The puck's edge has diamond knurling like a real puck (user, Dec 9,
+  2026): the `id="knurling"` group in both files, drawn by `node scripts/make-knurling.mjs` (100 grooves each
+  way; settings at the top of the script), which replaces that group in place. Its icons are made by `npm run icons` (`scripts/make-icons.mjs`;
   user, Dec 9, 2026): the manifest's "any" icons are the puck on transparent; its "maskable" icons are the puck
   on navy filling the square (Android crops them to a circle, so no white circle around a shrunk icon); the
   Apple touch icon and tab icon are the puck on navy. The installed app is named "WPG HKY" (manifest
