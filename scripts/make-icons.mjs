@@ -11,7 +11,9 @@
 //   a white circle. The puck stays inside the middle 80% circle, which every Android shape keeps.
 // - apple-touch-icon.png: iPhones and iPads don't allow transparency (they'd fill it with black), so it's the
 //   puck on navy; iOS rounds the corners itself.
-// - favicon-32.png: a plain puck, larger, with no lettering or leaf: they turn to mush at that size.
+// - favicon-32.png: the puck without its leaf or lettering (they'd turn to mush at that size), with the
+//   logo's "WPG HKY" laid over it, nearly as wide as the icon, outlined in black so the letters stay crisp
+//   where they hang over the navy.
 //
 // The preview image's text is drawn with Roboto (the site font) if this computer has it installed, else
 // Roboto Condensed, else any sans-serif font, so the result can differ a little between computers.
@@ -30,9 +32,19 @@ const logo = readFileSync(`${DIR}/logo.svg`, 'utf8');
 const plainPuck = logo.replace(/<path fill="#(fff|df262a)"[^>]*\/>/g, '');
 if (plainPuck === logo) throw new Error('Could not find the lettering and leaf in logo.svg');
 
-// puck = the puck's width as a share of the icon's width
+// Just the "WPG HKY" lettering, with a black outline behind it, for the favicon
+const lettering = logo.match(/<path fill="#fff"[^>]*\/>/)[0];
+const outlinedLettering =
+  logo.match(/<svg[^>]*>/)[0] +
+  lettering.replace(
+    'fill="#fff"',
+    'fill="#fff" stroke="#201e1f" stroke-width="3" stroke-linejoin="round" paint-order="stroke"',
+  ) +
+  '</svg>';
+
+// puck = the puck's width as a share of the icon's width; letters = the same for the lettering laid on top
 const ICONS = [
-  { file: 'favicon-32.png', size: 32, puck: 0.94, svg: plainPuck, background: NAVY },
+  { file: 'favicon-32.png', size: 32, puck: 0.94, svg: plainPuck, background: NAVY, letters: 0.94 },
   { file: 'apple-touch-icon.png', size: 180, puck: 0.74, svg: logo, background: NAVY },
   { file: 'icon-192.png', size: 192, puck: 0.96, svg: logo, background: CLEAR },
   { file: 'icon-512.png', size: 512, puck: 0.96, svg: logo, background: CLEAR },
@@ -40,13 +52,23 @@ const ICONS = [
   { file: 'icon-maskable-512.png', size: 512, puck: 0.68, svg: logo, background: NAVY },
 ];
 
-for (const { file, size, puck, svg, background } of ICONS) {
+for (const { file, size, puck, svg, background, letters } of ICONS) {
   const image = await sharp(Buffer.from(svg), { density: 1200 })
     .resize({ width: Math.round(size * puck) })
     .png()
     .toBuffer();
+  const layers = [{ input: image, gravity: 'centre' }];
+  if (letters) {
+    // trim() crops away the empty space around the letters so they can be sized by their own width
+    const text = await sharp(Buffer.from(outlinedLettering), { density: 2400 })
+      .trim({ threshold: 1 })
+      .resize({ width: Math.round(size * letters) })
+      .png()
+      .toBuffer();
+    layers.push({ input: text, gravity: 'centre' });
+  }
   await sharp({ create: { width: size, height: size, channels: 4, background } })
-    .composite([{ input: image, gravity: 'centre' }])
+    .composite(layers)
     .png({ compressionLevel: 9, palette: true })
     .toFile(`${DIR}/${file}`);
   console.log(`${file} (${size}×${size})`);
