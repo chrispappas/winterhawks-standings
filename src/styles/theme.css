@@ -30,10 +30,16 @@
   --header-text: #fff;
   --header-subtext: #dbe6f3;
   --header-stripe: var(--brand-red);
-
-  /* ---- New address notice (the strip above the header) ---- */
-  --notice-bg: var(--brand-black);
-  --notice-text: #fff;
+  /* The home page's taller header */
+  --header-large-padding: 22px; /* above and below */
+  --header-large-logo: 112px; /* logo width */
+  --header-large-gap: 32px; /* between the logo and the text */
+  --header-large-title: 1.7rem;
+  --header-large-tagline: 1rem;
+  --header-large-logo-phone: 84px; /* the same at 480px wide and below */
+  --header-large-gap-phone: 24px;
+  --header-large-title-phone: 1.4rem;
+  --header-large-tagline-phone: 0.9rem;
 
   /* ---- Cards, tabs, table ---- */
   --card-accent: var(--brand-red); /* stripe on top of the team summary card */

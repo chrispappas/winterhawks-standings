@@ -1,4 +1,3 @@
-import { useEffect, useRef } from 'react';
 import { AUTHOR, REPO_URL, SOURCE_URL } from '../lib/constants.js';
 import { groupLeagues } from '../lib/leagues.js';
 import { readStored } from '../hooks/storage.js';
@@ -16,31 +15,22 @@ const leaguePath = (id) => buildPath(id, readStored(`team:${id}`));
  * a link to every division. `lastLeague` (remembered on this device) gets a "pick up where you left off" link.
  */
 export default function Home({ leagues, lastLeague, navigate }) {
-  // An address like /#new-address: scroll to that section once the division list above it has loaded (the
-  // browser's own jump happens before that and ends up in the wrong place).
-  const scrolled = useRef(false);
-  useEffect(() => {
-    if (!leagues || scrolled.current || !window.location.hash) return;
-    scrolled.current = true;
-    document.getElementById(decodeURIComponent(window.location.hash.slice(1)))?.scrollIntoView();
-  }, [leagues]);
-
   return (
     <div className="home">
-      <section className="card">
-        <p className="home-lead">
-          Standings, scores and upcoming games for every A division in Hockey Winnipeg, U9 to U18, male and female.
-          Made to be quick to check on a phone at the rink.
-        </p>
-        {lastLeague && (
-          <NavLink className="resume" to={leaguePath(lastLeague.id)} navigate={navigate}>
-            Back to {lastLeague.name} <span aria-hidden="true">→</span>
-          </NavLink>
-        )}
-      </section>
-
       <h2>Pick a division</h2>
       <section className="card divisions">
+        {lastLeague && (
+          <div className="division-group last-viewed">
+            <span className="division-age">Last viewed</span>
+            <NavLink className="resume" to={leaguePath(lastLeague.id)} navigate={navigate}>
+              {lastLeague.name}
+              {/* A solid triangle drawn in SVG: the ▶ character turns into a coloured emoji on iPhones */}
+              <svg className="resume-arrow" viewBox="0 0 10 12" aria-hidden="true">
+                <path d="M1 1 L9 6 L1 11 Z" fill="currentColor" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+              </svg>
+            </NavLink>
+          </div>
+        )}
         {leagues ? (
           groupLeagues(leagues).map((group) => (
             <div className="division-group" key={group.label}>
@@ -57,19 +47,6 @@ export default function Home({ leagues, lastLeague, navigate }) {
         ) : (
           <p className="note">Loading divisions…</p>
         )}
-      </section>
-
-      <h2 id="new-address">New Address</h2>
-      <section className="card prose">
-        <p>
-          This site has a new address: <a href="https://wpghockey.ca">wpghockey.ca</a>. The old addresses,
-          wpghockey.chrispappas.dev and winterhawks.chrispappas.dev, now bring you here, but they won’t work
-          forever, so please update your bookmarks and any home-screen shortcut.
-        </p>
-        <p>
-          Your favourite teams and last-viewed teams are saved separately for each address, so if you had
-          favourites on an old address, add them again here with the maple leaf button.
-        </p>
       </section>
 
       <h2>What this is</h2>

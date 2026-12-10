@@ -34,9 +34,6 @@ Built with React + Vite, hosted on Cloudflare. Unofficial and parent-run.
   there.
 - Favourites and last-viewed teams are kept only on that phone or browser (nothing is sent anywhere), so they
   don't follow you to another device (or from an old address to the new one).
-- **New address notice** (temporary, Dec 2026): a one-line strip above the header, "New Address: wpghockey.ca
-  (learn more)", linking to the "New Address" section of the home page (`/#new-address`). To remove it, delete
-  `src/components/NewAddressNotice.jsx`, its two uses in `App.jsx` and `.new-address-notice` in `app.css`.
 - Divisions where Hockey Winnipeg posts standings but no scores say so instead of listing unscored games.
 
 ## Project layout
@@ -56,7 +53,6 @@ src/                       The app:
   components/              Small pieces of the page, one job each:
     Dashboard.jsx            picks the team, holds the Games/Standings tab
     Header.jsx  Footer.jsx  StaleBanner.jsx
-    NewAddressNotice.jsx     the temporary "New Address" strip above the header
     Home.jsx                 the home page at / (edit its text here)
     SocialLinks.jsx          the contact links on the home page
     FavouriteLinks.jsx       favourite-team links above the pickers (or the hint when there are none)
