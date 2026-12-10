@@ -18,9 +18,6 @@ const OUT = 'sites/wpghockey/public/screenshots';
 const WIDTH = 412;
 const HEIGHT = 915;
 const SCALE = 2;
-// Hidden in the pictures: the temporary new-address strip and the home page's "New Address" section (its
-// heading and the card after it). Both are going away; these rules then match nothing and can be deleted.
-const HIDE = '.new-address-notice, #new-address, #new-address + .card { display: none !important; }';
 
 // file, page, and an optional script to run before the picture (e.g. open a tab)
 const SHOTS = [
@@ -77,9 +74,6 @@ try {
   await send('Page.enable');
   await send('Emulation.setDeviceMetricsOverride', { width: WIDTH, height: HEIGHT, deviceScaleFactor: SCALE, mobile: true });
   await send('Emulation.setTouchEmulationEnabled', { enabled: true });
-  await send('Page.addScriptToEvaluateOnNewDocument', {
-    source: `addEventListener('DOMContentLoaded', () => document.head.append(Object.assign(document.createElement('style'), { textContent: ${JSON.stringify(HIDE)} })));`,
-  });
 
   for (const { file, path, script } of SHOTS) {
     events.length = 0;

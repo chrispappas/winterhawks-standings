@@ -82,6 +82,10 @@ const H = 630;
 const FONT = "Roboto, 'Roboto Condensed', sans-serif";
 const host = new URL(site.share.url).host;
 const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+// The site config's tagline, on two lines: "Every Hockey Winnipeg A division:" / "standings, scores, upcoming games"
+const colon = site.tagline.indexOf(': ');
+if (colon < 0) throw new Error('The site config tagline needs a ": " to split it onto two lines');
+const taglineLines = [site.tagline.slice(0, colon + 1), site.tagline.slice(colon + 2)];
 const card = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
   <rect width="${W}" height="${H}" fill="${NAVY}"/>
   <rect y="508" width="${W}" height="14" fill="${RED}"/>
@@ -89,8 +93,8 @@ const card = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"
   <g font-family="${FONT}" fill="#fff">
     <text x="520" y="215" font-size="88" font-weight="700">Winnipeg hockey</text>
     <text x="520" y="315" font-size="88" font-weight="700">standings</text>
-    <text x="522" y="395" font-size="34" font-weight="400" opacity="0.9">Every Hockey Winnipeg A division:</text>
-    <text x="522" y="440" font-size="34" font-weight="400" opacity="0.9">standings, scores, upcoming games</text>
+    <text x="522" y="395" font-size="34" font-weight="400" opacity="0.9">${escape(taglineLines[0])}</text>
+    <text x="522" y="440" font-size="34" font-weight="400" opacity="0.9">${escape(taglineLines[1])}</text>
   </g>
   <g font-family="${FONT}" fill="${NAVY}">
     <text x="80" y="591" font-size="44" font-weight="700">${escape(host)}</text>

@@ -32,11 +32,6 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
 ## Decisions (keep them)
 
 - **Light mode only**, permanently (`color-scheme: light`, no dark styles).
-- **New address notice** (user, Dec 8, 2026): a one-line strip above the header on every page, "New Address:
-  wpghockey.ca (learn more)", linking to `/#new-address` (the "New Address" section of the home page; `Home.jsx`
-  scrolls to it once the division list loads). `NewAddressNotice.jsx`; the user will remove it after about a
-  week (delete the file, its two uses in `App.jsx`, `.new-address-notice` in `app.css`, `--notice-*` in
-  `theme.css`). The home page section stays.
 - **Navy header** with a red stripe under it. The header logo is a black puck at an angle with a red
   Canadian-flag maple leaf and white "WPG HKY" lying flat on its top face (`sites/wpghockey/public/logo.svg`; the
   user drew it in Inkscape, Dec 8, 2026; source with its perspective effects in `sites/wpghockey/logo-inkscape.svg`,
@@ -91,10 +86,11 @@ light, and favour maintainable code. The user deploys from their own Cloudflare 
 - **Manitoba is permanently UTC-5, no daylight saving** (user, Dec 2026). Use the fixed `UTC_OFFSET_HOURS` in
   `src/lib/constants.js`, not `Intl`/`America/Winnipeg`: older tz data still has a UTC-6 winter. Functions
   in `src/lib/` take `now` as an argument so they stay testable.
-- **Home page at `/`** (`home: true` in the config; user, Dec 7, 2026): `src/components/Home.jsx`
+- **Home page at `/`** (`home: true` in the config; user, Dec 7, 2026): a taller header with a bigger logo and title and the config's `tagline` under the title ("Every Hockey Winnipeg A division: standings, scores, upcoming games", also on `share.png`; user, Dec 10, 2026; `Header` `large`, `--header-large-*` in `theme.css`). `src/components/Home.jsx`
   describes the site, the data source, the user and how it was built with Claude, and links every division
-  (grouped by age) plus "Back to <last division>" if one is remembered, then a "New Address" section
-  (`id="new-address"`, Dec 8, 2026). The header title and a footer "About this site" link go home. The "About
+  (grouped by age). It starts straight at "Pick a division"; the division panel's top row, "Last viewed", is a
+  button to the remembered division (its label column sizes itself, separate from the U9/U11 column; user, Dec 10, 2026); the intro blurb card above it was removed Dec 10, 2026 (user). The "New Address" strip above the
+  header and the home page section about it were removed Dec 10, 2026 (user). The header title and a footer "About this site" link go home. The "About
   me" text is the user's own words (Dec 7, 2026): don't reword it.
 - **The address is the selection** (`src/lib/route.js`, `useRoute`): `/<division id>/<team slug>`
   (`/u15-a2-nbc/winterhawks-white`); a one-division site would use just `/<team slug>` (no division picker). Division ids and team slugs use the same rule ("U15 A2 -
